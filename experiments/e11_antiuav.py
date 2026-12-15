@@ -7,7 +7,7 @@ E11: do the Halmstad-trained detectors (E1, E2) work on a different dataset (Ant
         or tied to Halmstad's mosaics.
 
 Full HD frames are evaluated as 640-px tiles (run_split(..., tile=640)); nothing is downscaled.
-Runs locally on the GPU venv (14 section 3); results go to C:/cuas_data/runs/E11/.
+Runs locally on the GPU venv (14 section 3); results go to D:/cuas_data/runs/E11/.
 
     C:\\cuas_venv\\Scripts\\python experiments/e11_antiuav.py [val] [test]
 """
@@ -21,7 +21,7 @@ from cuas.detector import UltralyticsDetector  # noqa: E402
 from cuas.eval import evaluate, format_report, run_split, w_min  # noqa: E402
 from cuas.zoomout import make_split  # noqa: E402
 
-DATA = Path("C:/cuas_data")
+DATA = Path("D:/cuas_data")
 OUT = DATA / "runs" / "E11"
 MODELS = {"E1": ("E1_halmstad_yolo26s", 0.25), "E2": ("E2_zoomtrain_yolo26s", 0.4)}   # each at its operating point
 KS = (4, 8, 12, 16)

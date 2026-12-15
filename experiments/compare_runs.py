@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cuas.eval import bootstrap_ci, image_counts, recall_precision, run_files, video_of  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data")) / "runs"  # CUAS_DATA overrides it (e.g. on Colab)
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data")) / "runs"  # CUAS_DATA overrides it (e.g. on Colab)
 
 
 def load(run):

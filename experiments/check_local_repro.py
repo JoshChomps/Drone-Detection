@@ -6,8 +6,8 @@ exactly as the Colab "clean re-evaluation" did (14 section 5, 2026-09-24), and c
 with the Colab reference. Differences come only from library versions and GPU non-determinism, so every bin
 should agree within TOL.
 
-    C:\\cuas_venv\\Scripts\\python -m cuas.datasets.halmstad --src C:/cuas_data/halmstad/Data/Video_V --out C:/cuas_data/halmstad_yolo --every 10
-    C:\\cuas_venv\\Scripts\\python -m cuas.zoomout --src C:/cuas_data/halmstad_yolo/val --dst C:/cuas_data/halmstad_zoom --k 2 3 4 6
+    C:\\cuas_venv\\Scripts\\python -m cuas.datasets.halmstad --src D:/cuas_data/halmstad/Data/Video_V --out D:/cuas_data/halmstad_yolo --every 10
+    C:\\cuas_venv\\Scripts\\python -m cuas.zoomout --src D:/cuas_data/halmstad_yolo/val --dst D:/cuas_data/halmstad_zoom --k 2 3 4 6
     C:\\cuas_venv\\Scripts\\python experiments/check_local_repro.py
 """
 import sys
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cuas.detector import UltralyticsDetector  # noqa: E402
 from cuas.eval import evaluate, format_report, run_split  # noqa: E402
 
-DATA = Path("C:/cuas_data")
+DATA = Path("D:/cuas_data")
 TOL = 0.03
 # Colab T4 clean re-evaluation, 2026-09-24 (bins 4-8, 8-12, 12-16, 16-24, 24-32, 32-64), plus image count
 COLAB = {

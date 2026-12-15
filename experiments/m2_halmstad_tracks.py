@@ -12,10 +12,10 @@ Two sources of detections:
   frames; other confirmed tracks are counted as "other tracks" (clutter or unlabelled objects).
 
     C:\\cuas_venv\\Scripts\\python experiments/m2_halmstad_tracks.py extract                 (~3 min)
-    C:\\cuas_venv\\Scripts\\python experiments/m2_halmstad_tracks.py extract --dets C:/cuas_data/m2/dets_E12.json.gz
+    C:\\cuas_venv\\Scripts\\python experiments/m2_halmstad_tracks.py extract --dets D:/cuas_data/m2/dets_E12.json.gz
     C:\\cuas_venv\\Scripts\\python experiments/m2_halmstad_tracks.py classify [--tag dets_E12]
 
-Outputs in C:\\cuas_data\\m2\\: features_<tag>.csv, tracking_<tag>.csv, classify_<tag>.txt, track_clf_<tag>.pkl
+Outputs in D:\\cuas_data\\m2\\: features_<tag>.csv, tracking_<tag>.csv, classify_<tag>.txt, track_clf_<tag>.pkl
 (the calibrated classifier for `cuas.pipeline`, trained on 2-s windows at 30 fps).
 
 Threat to validity: each class was filmed in its own sessions, so recording conditions (box size, position)
@@ -38,8 +38,8 @@ from cuas.eval import iou  # noqa: E402
 from cuas.track import Tracker  # noqa: E402
 from cuas.track_features import FEATURE_NAMES, silhouette_at, track_features  # noqa: E402
 
-SRC = Path(r"C:\cuas_data\halmstad\Data\Video_V")
-OUT = Path(r"C:\cuas_data\m2")
+SRC = Path(r"D:\cuas_data\halmstad\Data\Video_V")
+OUT = Path(r"D:\cuas_data\m2")
 WINDOWS = (1.0, 2.0, 4.0, None)          # seconds of track per sample; None = whole track
 RATES = {30: 1, 10: 3}                   # frames per second -> keep every Nth frame
 PROBES = ["w_med_px", "y_med_px", "x_med_px"]   # not features: used only for the confound probe

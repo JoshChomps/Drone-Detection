@@ -16,7 +16,7 @@ What it can and cannot show: it varies the BACKGROUND behind known drones. It ad
 fails because its drones look different, this will not fix it; own target-free footage as background and the DUT
 train split are the next steps either way (19 section 3.9). DUT test and Anti-UAV test are never touched.
 
-    python experiments/build_e22c.py            (CPU, ~3 min)  ->  C:/cuas_data/e22c/paste_tiles, data_e22c.yaml, sheet.png
+    python experiments/build_e22c.py            (CPU, ~3 min)  ->  D:/cuas_data/e22c/paste_tiles, data_e22c.yaml, sheet.png
 """
 import random
 import shutil
@@ -32,7 +32,7 @@ from cuas.eval import iou, split_pairs, video_of  # noqa: E402
 from cuas.paste import cut, paste  # noqa: E402
 from cuas.tiling import read_yolo_labels, yolo_lines  # noqa: E402
 
-D = Path("C:/cuas_data")
+D = Path("D:/cuas_data")
 OUT = D / "e22c"
 SOURCES = {"antiuav": [D / "antiuav_train_frames"], "halmstad": [D / "halmstad_yolo" / "train"]}
 TARGETS = {"antiuav": [D / "halmstad_yolo" / "train"],                      # Anti-UAV drones go INTO Halmstad frames

@@ -13,7 +13,7 @@ gain measured only on those would repeat the E2 mistake (train and test from one
 signal-dependent noise and WebP are never used in training.
 
 Sets: Halmstad val native (~34 px drones), Halmstad k4 mosaics (~8.5 px) and Anti-UAV TEST k8 mosaics (~14 px).
-Output: C:/cuas_data/runs/e21_<run>.txt and .json.
+Output: D:/cuas_data/runs/e21_<run>.txt and .json.
 """
 import json
 import os
@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cuas.detector import load as load_detector  # noqa: E402
 from cuas.eval import evaluate, run_files, run_split  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 SETS = {"halmstad native": D / "halmstad_yolo" / "val", "halmstad k4": D / "halmstad_zoom" / "k4",
         "antiuav test k8": D / "antiuav_zoom_test" / "k8"}
 

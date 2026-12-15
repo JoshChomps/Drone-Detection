@@ -5,8 +5,8 @@ noise). For testing the tracker, time to collision, the rules floor and the whol
 answer and controllable noise. NOT for training or scoring the detector: a drawn blob says nothing about what a
 real drone looks like (11 row 9).
 
-    python -m cuas.sim --out C:/cuas_data/sim/approach.avi          (also writes approach.json: the ground truth)
-    python -m cuas C:/cuas_data/sim/approach.avi --weights blob --out C:/cuas_data/sim/approach_out.mp4
+    python -m cuas.sim --out D:/cuas_data/sim/approach.avi          (also writes approach.json: the ground truth)
+    python -m cuas D:/cuas_data/sim/approach.avi --weights blob --out D:/cuas_data/sim/approach_out.mp4
 
 Coordinates: metres, camera at the origin, e = east (image right), n = north (the way the camera looks),
 u = up. The optical axis is raised `tilt_deg` above the horizon (13 section 2.4: lower edge just above the skyline).

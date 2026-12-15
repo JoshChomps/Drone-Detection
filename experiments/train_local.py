@@ -2,10 +2,10 @@
 Train a detector on the local GPU with the same settings as the Colab runs (E1/E2), so results stay comparable.
 Windows needs the __main__ guard below for multi-worker data loading.
 
-    C:\\cuas_venv\\Scripts\\python experiments/train_local.py --data C:/cuas_data/e12/data_e12.yaml --name E12_smoke --epochs 2 --fraction 0.1
-    C:\\cuas_venv\\Scripts\\python experiments/train_local.py --data C:/cuas_data/e12/data_e12.yaml --name E12_multidata_yolo26s
+    C:\\cuas_venv\\Scripts\\python experiments/train_local.py --data D:/cuas_data/e12/data_e12.yaml --name E12_smoke --epochs 2 --fraction 0.1
+    C:\\cuas_venv\\Scripts\\python experiments/train_local.py --data D:/cuas_data/e12/data_e12.yaml --name E12_multidata_yolo26s
 
-Resume after an interruption:  --resume C:/cuas_data/runs/<name>/weights/last.pt
+Resume after an interruption:  --resume D:/cuas_data/runs/<name>/weights/last.pt
 E18 architecture add-ons (cuas/arch.py):  --arch aelan+mpda+rmpda  (the spec is stored in the checkpoint, so
 --resume needs no --arch). --seed changes the training seed (default 0, as in every earlier run).
 The optimizer is PINNED to what `optimizer=auto` chose for every run so far (AdamW, lr 0.00125, momentum 0.9, no
@@ -62,7 +62,7 @@ if __name__ == "__main__":
         print("Windows idle sleep blocked for the duration of training")
 
     from pathlib import Path
-    runs_root = os.environ.get("CUAS_DATA", "C:/cuas_data") + "/runs"
+    runs_root = os.environ.get("CUAS_DATA", "D:/cuas_data") + "/runs"
     temporal_marker = (Path(a.resume).parents[1] if a.resume else Path(runs_root) / a.name) / "cuas_temporal.txt"
     if a.temporal or (a.resume and temporal_marker.exists()):
         import sys as _sys
@@ -78,7 +78,7 @@ if __name__ == "__main__":
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    runs = os.environ.get("CUAS_DATA", "C:/cuas_data") + "/runs"     # CUAS_DATA overrides it (e.g. on Colab)
+    runs = os.environ.get("CUAS_DATA", "D:/cuas_data") + "/runs"     # CUAS_DATA overrides it (e.g. on Colab)
     marker = (Path(a.resume).parents[1] if a.resume else Path(runs) / a.name) / "cuas_degrade.txt"
     if a.degrade or (a.resume and marker.exists()):
         from cuas.degrade import install

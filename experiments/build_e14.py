@@ -18,7 +18,7 @@ Anti-UAV TEST is never touched.
     C:\\cuas_venv\\Scripts\\python experiments/build_e14.py
 Mining pool: the E12 train frames (frames 0, 40, 80, ...) plus frames 13, 33, 53, ... of the same train videos (every
 20th from offset 13, one decode pass; built here from the zip and never used as positives). Detections are cached per folder in
-C:/cuas_data/e14/mined_<folder>.json, so re-running with other caps skips inference.
+D:/cuas_data/e14/mined_<folder>.json, so re-running with other caps skips inference.
 """
 import json
 import random
@@ -36,12 +36,12 @@ from cuas.datasets.antiuav import caption_template, convert as convert_antiuav, 
 from cuas.eval import iou, split_pairs  # noqa: E402
 from cuas.tiling import crops_around, grid_tiles, read_yolo_labels, yolo_lines  # noqa: E402
 
-D = Path("C:/cuas_data")
+D = Path("D:/cuas_data")
 E14 = D / "e14"
 FRAMES = D / "antiuav_train_frames"
 EXTRA = D / "antiuav_train_mine"   # frames 13, 33, 53, ...: between the E12 frames, 0.65 s / 1.65 s after them
 MINE_DIRS = [FRAMES, EXTRA]
-ZIP = (Path.home() / "Downloads/Anti-UAV-RGBT.zip")
+ZIP = Path("D:/cuas_data/datasets/_archives/Anti-UAV-RGBT.zip")   # moved from Downloads 2026-11-08
 WEIGHTS = D / "runs" / "E12_multidata_yolo26s" / "weights" / "best.pt"
 MINE_CONF = 0.25     # below the 0.4 operating point, so borderline clutter is mined too
 MIN_W = 28           # px; narrower false alarms may be unlabelled drones (24 let a 24-px blob through, 16 #38)

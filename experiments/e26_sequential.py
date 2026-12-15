@@ -23,7 +23,7 @@ rules are replayed offline on the recorded states (the SPRT through cuas.decide.
 `python -m cuas` would use). The hold-rule replay on val must reproduce E20's numbers; this is checked.
 
     C:\\cuas_venv\\Scripts\\python experiments/e26_sequential.py [--tag dets_E12]        (~15-20 min, CPU)
-Output: C:/cuas_data/m2/e26_sequential_<tag>.txt / .json
+Output: D:/cuas_data/m2/e26_sequential_<tag>.txt / .json
 """
 import argparse
 import gzip
@@ -233,5 +233,5 @@ def main(tag):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tag", default="dets_E12", help="detections file <tag>.json.gz and features_<tag>.csv in C:/cuas_data/m2")
+    ap.add_argument("--tag", default="dets_E12", help="detections file <tag>.json.gz and features_<tag>.csv in D:/cuas_data/m2")
     main(ap.parse_args().tag)

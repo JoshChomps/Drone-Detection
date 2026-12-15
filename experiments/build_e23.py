@@ -14,8 +14,8 @@ The control (E23ctl, frame t in all three channels) is derived from the stacks w
 set is uploaded.
 
     C:\\cuas_venv\\Scripts\\python experiments/build_e23.py --k 3            (~30-60 min, 12 processes)
-    python experiments/build_e23.py --static C:/cuas_data/e23_k3 C:/cuas_data/e23_k0
-Output: C:/cuas_data/e23_k<k>/ mirroring C:/cuas_data (halmstad_yolo/train, e12/antiuav_train_tiles, ...),
+    python experiments/build_e23.py --static D:/cuas_data/e23_k3 D:/cuas_data/e23_k0
+Output: D:/cuas_data/e23_k<k>/ mirroring D:/cuas_data (halmstad_yolo/train, e12/antiuav_train_tiles, ...),
 data_e23.yaml, build_e23.json (counts, registration shifts, check)
 """
 import argparse
@@ -37,8 +37,8 @@ from cuas.eval import split_pairs  # noqa: E402
 from cuas.temporal import JPEG_444, stack, static  # noqa: E402
 from cuas.zoomout import make_split  # noqa: E402
 
-D = Path("C:/cuas_data")
-ZIP = (Path.home() / "Downloads/Anti-UAV-RGBT.zip")
+D = Path("D:/cuas_data")
+ZIP = Path("D:/cuas_data/datasets/_archives/Anti-UAV-RGBT.zip")   # moved from Downloads 2026-11-08
 HALMSTAD = D / "halmstad" / "Data" / "Video_V"
 MASK = D / "antiuav_overlay_mask.png"
 TILE = 640

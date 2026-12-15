@@ -9,7 +9,7 @@ threshold most of the gain was on drones in front of buildings and trees, which 
 Images without drones are kept in both subsets (they only add false alarms), so R@10 / R@30 keep the meaning of E35.
 
     python experiments/e37_dut_sky.py E22c_s1@last E24_s1@last ...     (CPU, cached dets_dut_last.json, ~5 min)
-Output: C:/cuas_data/runs/e37_dut_sky.txt / .json
+Output: D:/cuas_data/runs/e37_dut_sky.txt / .json
 """
 import json
 import sys

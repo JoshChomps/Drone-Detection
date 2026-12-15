@@ -4,7 +4,7 @@
 
 E14 = E12's data plus 1,004 mined hard-negative tiles, same schedule (40 epochs max, patience 15, batch 16, seed 0, imgsz 640). It is trained **fresh** on Colab rather than resumed from the paused local run (epoch 10): the local checkpoint stores Windows data paths, and one uninterrupted run is cleaner. Record the GPU in 16. E12 was trained on the local RTX 4060, so a small E12-vs-E14 difference should be confirmed with a second seed or an E12 rerun on the same GPU.
 
-**Before cell 1:** build the zips locally (`python experiments/pack_for_colab.py`), then upload `C:\cuas_data\colab\cuas_data_e14.zip` (1.1 GB) and `cuas_code.zip` to **`MyDrive/cuas/`** in the browser. Runtime → Change runtime type → **L4 GPU**.
+**Before cell 1:** build the zips locally (`python experiments/pack_for_colab.py`), then upload `D:\cuas_data\colab\cuas_data_e14.zip` (1.1 GB) and `cuas_code.zip` to **`MyDrive/cuas/`** in the browser. Runtime → Change runtime type → **L4 GPU**.
 
 ### Cell 1: setup (Drive, data on local disk, runs on Drive)
 ```python
@@ -16,7 +16,7 @@ drive.mount('/content/drive')
 !unzip -q -o /content/drive/MyDrive/cuas/cuas_code.zip -d /content/repo
 !unzip -q -o /content/drive/MyDrive/cuas/cuas_data_e14.zip -d /content/cuas_data
 !ln -sfn /content/drive/MyDrive/cuas_runs /content/cuas_data/runs     # weights survive a disconnect
-!sed 's#C:/cuas_data#/content/cuas_data#g' /content/cuas_data/e14/data_e14.yaml > /content/cuas_data/e14/data_e14_colab.yaml
+!sed 's#D:/cuas_data#/content/cuas_data#g' /content/cuas_data/e14/data_e14.yaml > /content/cuas_data/e14/data_e14_colab.yaml
 import os; os.environ['CUAS_DATA'] = '/content/cuas_data'; os.chdir('/content/repo')
 !cat /content/cuas_data/e14/data_e14_colab.yaml | head -3
 !find /content/cuas_data -name '*.jpg' | wc -l
@@ -46,7 +46,7 @@ import os; os.environ['CUAS_DATA'] = '/content/cuas_data'; os.chdir('/content/re
 **Send back:** the whole printed output.
 
 ### Afterwards (local, CPU only)
-Download `MyDrive/cuas_runs/E14_hardneg_yolo26s_L4/` (at least `weights/best.pt`, `e12_eval.json`, `dets_native.json`, `results.csv`, `args.yaml`) into `C:\cuas_data\runs\E14_hardneg_yolo26s_L4\`, then:
+Download `MyDrive/cuas_runs/E14_hardneg_yolo26s_L4/` (at least `weights/best.pt`, `e12_eval.json`, `dets_native.json`, `results.csv`, `args.yaml`) into `D:\cuas_data\runs\E14_hardneg_yolo26s_L4\`, then:
 ```bash
 python experiments/compare_runs.py E12_multidata_yolo26s E14_hardneg_yolo26s_L4
 ```

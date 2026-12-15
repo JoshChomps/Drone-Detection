@@ -247,6 +247,8 @@ A tracker (a Kalman filter matching detections to the *predicted* position, time
 | 46 | The first pasted-drone tiles had night drones (lights on black) in daylight skies and halos of old sky | The contact sheet, looked at before training | A quarter of one direction's tiles would have taught something no camera sees | A brightness rule, night patches dropped, edge pixels un-mixed | Look at generated training data before training on it; a loss curve cannot show this |
 | 47 | A second detector (RF-DETR) was written and put in the Colab queue without ever having run | A local smoke run the next day (16 #85) | Faults that would each have cost a Colab round trip: missing training packages, symlinks on Google Drive, an epoch count nobody had sized | Run locally on a small sample; its own Colab environment; a time budget sets the epochs | Code that has never run does not go into the queue |
 | 48 | A session ended with new code, a 1.5 GB data build and queue changes, but no log entry and no handoff note; the code zip was stale | The next chat found 15 uncommitted files that no document mentioned | Time spent reconstructing the state; one build fault (a video skipped after a decode timeout) had gone unread | The log entries were written from the code and build logs; the missing video rebuilt (16 #83, #84) | Write the log entry and the handoff before the long build, not after; a build that reports missing frames must stop |
+| 49 | A label check was summarised as "on the drone in every crop" when, at that zoom, only two of six failing clips showed a drone plainly | The user asked whether the boxes were on lightposts or trees | A strong claim about FRED rested on a weak look; the conclusion survived, the wording did not | Fixed-window crops over 16 frames: the labelled object moves, the background does not (16 #96) | Check a label by motion against a still background, not by one small crop; say what a picture does not show |
+| 50 | A CPU job (E40) was given a 28-minute timeout on the guess that it ran in seconds | It stopped part way with exit 124 | One candidate unread; the job re-run | Moved into the unattended runner | Time a job on its real input before choosing how to run it; long local jobs go in a user-started script |
 
 ---
 
@@ -317,6 +319,9 @@ A tracker (a Kalman filter matching detections to the *predicted* position, time
 | E13 | Does drone-only training stop unseen drones being named helicopter or airplane? | **No (2026-10-02):** it stops them being found at all (DUT recall 0.041). Keep four classes (19 §3.7) |
 | TTC | Can optical expansion trigger an alert? | Not yet: 1-2 distant aircraft or birds per minute read under 3 s. Needs footage with range truth |
 | Own footage | The real test: the intended camera, the intended site, verified-empty sky | After hardware choice |
+| Field test | Does a frozen model declare drones in whole, varied videos (night, trees, dusk) without false declarations? | **`cuas_v1` (2026-11-06):** 0 false declarations, but only 54 of 179 clips declared (night 5/35); most drone tracks never build enough evidence. `cuas_rf1` (RF-DETR) running |
+| E40 | Can a decision layer fitted on more varied tracks declare more without false declarations? | **First pass (2026-11-08):** 102/179 at 4 false/h, or 75/179 at 3/h; not adopted. Needs clutter and bird negatives |
+| Night | Can a vision-only system find drones at night? | Temporal input (E23) is the first lever that helped (full Anti-UAV AP +0.03-0.04, mostly night); detection, not the decision, is the night bottleneck |
 
 ---
 

@@ -12,7 +12,7 @@ from cached native detections (no inference):
 
     python experiments/e30_size_calibration.py E18_base_s1@last E18_base_s2@last E22a_s1@last E22a_s2@last   (CPU, ~1 min)
 
-Output: C:/cuas_data/runs/e30_size_calibration.txt/.json.
+Output: D:/cuas_data/runs/e30_size_calibration.txt/.json.
 """
 import json
 import os
@@ -25,7 +25,7 @@ from sklearn.isotonic import IsotonicRegression
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cuas.eval import evaluate, match_quality, run_files  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 BINS = (0, 16, 32, 64, float("inf"))
 GRID = [round(0.05 + 0.01 * k, 2) for k in range(91)]
 

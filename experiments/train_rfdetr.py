@@ -71,7 +71,7 @@ def main():
 
     import rfdetr
     from cuas.detector import RFDETRDetector
-    root = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+    root = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
     out = root / "runs" / a.name
     cfg = yaml.safe_load(Path(a.data).read_text())
     names = [cfg["names"][k] for k in sorted(cfg["names"])]

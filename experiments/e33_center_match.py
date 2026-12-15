@@ -8,7 +8,7 @@ detections: by IoU, and with drones narrower than 12 px matched by centre (cuas.
 
     C:\\cuas_venv\\Scripts\\python experiments/e33_center_match.py E18_base_s1@last E22a_s1@last     (CPU, ~4 min a run)
 
-Detections are cached in <run>/dets_small<sfx>.json. Output: C:/cuas_data/runs/e33_center_match.txt/.json.
+Detections are cached in <run>/dets_small<sfx>.json. Output: D:/cuas_data/runs/e33_center_match.txt/.json.
 """
 import json
 import os
@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cuas.eval import evaluate, run_files, run_split, w_min  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 SETS = {"halmstad k4": D / "halmstad_zoom" / "k4", "halmstad k6": D / "halmstad_zoom" / "k6",
         "antiuav test k8": D / "antiuav_zoom_test" / "k8", "antiuav test k12": D / "antiuav_zoom_test" / "k12",
         "antiuav test k16": D / "antiuav_zoom_test" / "k16"}

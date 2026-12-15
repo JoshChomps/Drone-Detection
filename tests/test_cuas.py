@@ -770,6 +770,34 @@ class M2(unittest.TestCase):
         c.drop(3)
         self.assertEqual((c.evidence(3), c.label(3)), (0.0, "unknown"))
 
+    def test_decision_handover(self):
+        # E41: a track born just after another ends, near where it was heading, inherits its evidence; a far one
+        # does not; a child born while the parent still coasts is linked when the parent is dropped.
+        d = SequentialDecision(accept=10.0, prior=0.5, handover_s=1.5)
+        d.update("a", 1.0, 0.9, age=2.0, pos=(100, 100, 10, 100, 0))       # 2.2 of evidence, heading right
+        given = d.evidence("a")
+        d.drop("a")
+        d.update("far", 1.3, 0.5, age=0.1, pos=(500, 500, 10, 0, 0))
+        self.assertEqual(d.evidence("far"), 0.0)
+        d.update("b", 1.4, 0.5, age=0.1, pos=(140, 101, 10, 100, 0))      # 1 px from the predicted (140, 100)
+        self.assertAlmostEqual(d.evidence("b"), given)
+        self.assertEqual(d.handovers, [("a", "b", given)])
+        d.drop("b")
+        d.update("c", 5.0, 0.5, age=0.1, pos=(150, 100, 10, 0, 0))        # too late: nothing
+        self.assertEqual(d.evidence("c"), 0.0)
+        e = SequentialDecision(accept=10.0, prior=0.5, handover_s=1.5)
+        e.update("p", 1.0, 0.9, age=2.0, pos=(100, 100, 10, 0, 0))
+        e.update("q", 1.2, 0.5, age=0.1, pos=(105, 100, 10, 0, 0))        # born while p coasts
+        self.assertEqual(e.evidence("q"), 0.0)
+        e.drop("p")
+        self.assertAlmostEqual(e.evidence("q"), np.log(9))                  # p's one full window of 0.9
+        # Off by default: drop forgets, positions are ignored
+        f = SequentialDecision(accept=10.0, prior=0.5)
+        f.update("a", 1.0, 0.9, age=2.0, pos=(100, 100, 10, 0, 0))
+        f.drop("a")
+        f.update("b", 1.1, 0.5, age=0.1, pos=(100, 100, 10, 0, 0))
+        self.assertEqual((f.evidence("b"), f.handovers), (0.0, []))
+
     def test_pipeline_with_sequential_decision(self):
         class Always:                                     # p(drone) 0.9 in every window: 2.2 of evidence per 2 s
             def predict_proba(self, X):
@@ -911,7 +939,7 @@ class RFDETRWrapper(unittest.TestCase):
             return [SimpleNamespace(xyxy=np.array([[10., 20., 30., 50.], [0., 0., 5., 5.]]),
                                     class_id=np.array([0, 4]), confidence=np.array([0.9, 0.8])) for _ in images]
         det = object.__new__(RFDETRDetector)
-        det.model, det.conf, det.res = SimpleNamespace(predict=predict), 0.05, 640
+        det.model, det.conf, det.res, det.batch = SimpleNamespace(predict=predict), 0.05, 640, 8
         det.names = dict(enumerate(["drone", "bird", "airplane", "helicopter"]))
         return det, seen
 

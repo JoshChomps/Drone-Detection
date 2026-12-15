@@ -22,8 +22,8 @@ from cuas.datasets.antiuav import convert as convert_antiuav, inpaint_split  # n
 from cuas.tiling import tile_split  # noqa: E402
 from cuas.zoomout import make_split  # noqa: E402
 
-D = Path("C:/cuas_data")
-ZIP = (Path.home() / "Downloads/Anti-UAV-RGBT.zip")
+D = Path("D:/cuas_data")
+ZIP = Path("D:/cuas_data/datasets/_archives/Anti-UAV-RGBT.zip")   # moved from Downloads 2026-11-08
 E12 = D / "e12"
 NAMES = {0: "drone", 1: "bird", 2: "airplane", 3: "helicopter"}
 

@@ -84,7 +84,10 @@ class TrackPipeline:
         s["drone_prob"] = p                 # None until classified: the rules floor treats that as unknown
         s["window_label"], s["p_fresh"], s["p_usable"] = label, fresh, usable
         if self.decision is not None:
-            label = self.decision.update(tr.id, t, p, usable, s["duration_s"]) if fresh else self.decision.label(tr.id)
+            x, y, w, h = s["box"]
+            pos = (x + w / 2, y + h / 2, max(w, h), *s["velocity_px_s"])      # used by hand-over only (E41)
+            label = (self.decision.update(tr.id, t, p, usable, s["duration_s"], pos=pos) if fresh
+                     else self.decision.label(tr.id))
         s["label"] = label
         s["in_protected_zone"] = bool(self.in_zone(s)) if self.in_zone else False
         s["response"] = rules_floor(s)

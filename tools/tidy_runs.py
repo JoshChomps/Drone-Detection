@@ -1,9 +1,9 @@
 """
-Sort C:/cuas_data/runs after a download from Drive. Moves only; never deletes.
+Sort D:/cuas_data/runs after a download from Drive. Moves only; never deletes.
 
 1. Unpacks Drive zips found in runs/: a run folder's zip ("<run>/...") into runs/, a zip of loose files into runs/
    (a loose e12_eval_last.json goes into the folder of the one run the zip is about). An existing file is kept; a
-   differing copy is reported, not overwritten. Each unpacked zip is moved to C:/cuas_data/_downloads/.
+   differing copy is reported, not overwritten. Each unpacked zip is moved to D:/cuas_data/_downloads/.
 2. Moves each run's own loose reports into <run>/reports/: eval_, cmp_, e15_, e21_, e28_, e35_ files named after a run
    (e.g. e35_E24_s0_last.txt), and its training logs (<run>_train.log, <run>.log, <run>_resume1.log, ...).
    Only runs with a local folder; anything else (cross-run summaries such as e35_metrics_dut.txt, e36_*, e30_*,
@@ -22,7 +22,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 RUNS = D / "runs"
 PARKED = D / "_downloads"
 REPORT = re.compile(r"^(eval|cmp|e15|e21|e28|e35)_(?P<rest>.+)\.(txt|json)$")

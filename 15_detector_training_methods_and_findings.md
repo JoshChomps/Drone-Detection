@@ -229,7 +229,7 @@ False "drone" boxes: conf 0.25: bird 0, airplane 2, helicopter 5, background 447
 
 ### 6.5 E14: hard-negative mining (Colab L4, 2026-09-30; confirmed 2026-10-01)
 
-Trained as `E14_hardneg_yolo26s_L4`: early stop after 28 epochs (best epoch 13), 1.22 h. Ultralytics val mAP50 0.896 (E12: 0.899). Evaluated with `e12_eval.py`, then compared locally with `compare_runs.py` (`C:\cuas_data\runs\cmp_E12_E14L4.txt`).
+Trained as `E14_hardneg_yolo26s_L4`: early stop after 28 epochs (best epoch 13), 1.22 h. Ultralytics val mAP50 0.896 (E12: 0.899). Evaluated with `e12_eval.py`, then compared locally with `compare_runs.py` (`D:\cuas_data\runs\cmp_E12_E14L4.txt`).
 
 | Native Anti-UAV **test** (recall / precision / background FAs per 1000 frames) | E12 | E14 |
 | :--- | :--- | :--- |
@@ -539,7 +539,7 @@ E22a plus 3,000 tiles in which a real drone from the other dataset is pasted in 
 
 ### 6.18 E36: what the false drones are, and the daytime Anti-UAV score (2026-10-05)
 
-`experiments/e36_false_alarm_map.py` maps every background false "drone" box by size, background and score for plain, E22a and E22c (three seeds); then the false alarms of seed 1 of each recipe, at its own threshold for 30 per 1000 images (an equal count), were sorted by eye from numbered crop sheets (`C:\cuas_data\runs\e36_audit\`, labels in `e36_audit_seed1.json`; 16 #76).
+`experiments/e36_false_alarm_map.py` maps every background false "drone" box by size, background and score for plain, E22a and E22c (three seeds); then the false alarms of seed 1 of each recipe, at its own threshold for 30 per 1000 images (an equal count), were sorted by eye from numbered crop sheets (`D:\cuas_data\runs\e36_audit\`, labels in `e36_audit_seed1.json`; 16 #76).
 
 | Share of false alarms at 30 per 1000 images, seed 1 | Text, logos, overlays | Real object in the sky (aircraft, light streak, bird, unlabelled object) | Lights | Vegetation | Structures | Other |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -567,7 +567,7 @@ E22a plus 3,000 tiles in which a real drone from the other dataset is pasted in 
 
 ### 6.19 E24 and E27: a frozen backbone and an Objects365 start; DUT by background (2026-10-06)
 
-Both arms change one thing of the E22c recipe, three seeds each (16 #81). Threshold-free scores from `e35_metrics.py --out e24_e27` (cached detections; `C:\cuas_data\runs\e35_e24_e27.txt`), means over seeds 1 / 2 / 0:
+Both arms change one thing of the E22c recipe, three seeds each (16 #81). Threshold-free scores from `e35_metrics.py --out e24_e27` (cached detections; `D:\cuas_data\runs\e35_e24_e27.txt`), means over seeds 1 / 2 / 0:
 
 | Recipe | Anti-UAV day AP | Day R@10 | Day R@30 | DUT AP | DUT R@10 | DUT R@30 | Anti-UAV test AP (all) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -609,6 +609,35 @@ Both arms change one thing of the E22c recipe, three seeds each (16 #81). Thresh
 * **Freezing needs the E22c data to work.** On the plain recipe (E24d) it gives nothing (DUT AP 0.169 against plain 0.193). The frozen backbone, degradation and pasted drones act together.
 * **In-domain and unseen-dataset scores trade against each other through the backbone**, at this model size and with this much data. The remaining levers are a stronger pretrained backbone (E25), more scenes (E39, own footage) and time (E23), not the schedule: validation loss is flat from about epoch 25 in every run.
 * Not read: the E21 tables of E24b/c/d (still on Drive).
+
+### 6.20 E23, E25, E24 at 80 epochs, E39: the 2026-10-08 queue (three seeds, read 2026-11-07)
+
+Source `D:\cuas_data\runs\e35_metrics_dut.txt` and each run's reports (16 #95). Seeds s1 / s2 / s0.
+
+| Comparison | Anti-UAV test AP | DUT AP | Other |
+| :--- | :--- | :--- | :--- |
+| **E25 RF-DETR Small** vs E24 | 0.887 / 0.905 / 0.907 vs 0.843 / 0.865 / 0.858 | **0.506 / 0.497 / 0.444** vs 0.321 / 0.301 / 0.310 | DUT R@10 0.070 / 0.120 / 0.061 vs 0.112 / 0.126 / 0.102 (lower in 2 of 3); Brier about half |
+| **E23 temporal** vs E23ctl | 0.874 / 0.869 / 0.890 vs 0.849 / 0.837 / 0.850 | (still images: not scored) | R@10 0.845 / 0.823 / 0.882 vs 0.607 / 0.758 / 0.771; daytime AP +0.001 to +0.030, so the gain is mostly night; no gain under 8 px |
+| E24 at 80 epochs vs 40 | +0.023 / +0.001 / +0.016 | 0.258 / 0.237 / 0.317 vs 0.321 / 0.301 / 0.310 | Longer training trades the unseen set for in-domain score |
+| E39 (E24 + DUT train) vs E24 | 0.873 / 0.885 / 0.878 (+0.02-0.03) | ~0.90 (no longer unseen) | Scene data helped the other dataset too |
+
+* **The levers that moved held-out scores are the model family (E25) and varied data (E39); epochs moved them the wrong way.** E25 is better calibrated and wins AP at looser false-alarm budgets, not at the strictest one, so it is judged in the field test (`cuas_rf1`, running).
+* **Temporal input is the first measured lever aimed at night.** It is the plain recipe on E14 data; it has not been combined with E24's recipe or with RF-DETR.
+* Not adopted yet: no bundle uses E25 or E23 until the field test reads them.
+
+### 6.21 Field test of `cuas_v1` and the decision layer (E40) (2026-11-06 to 11-08)
+
+* **`cuas_v1` on 179 whole clips (257 min):** 0 false declarations; declared Anti-UAV 12/91 (night 1/18), DUT 9/20, GAREUD 12/32, FRED day 21/38, night 2/15 (night overall 5/35). Tracks cover most drone frames (0.84 on Anti-UAV), and only 504 of 3,103 drone tracks end "not drone". **The bottleneck is the decision layer, not detection, on daytime footage**; at night and on FRED's tree clips it is detection.
+* **FRED:** the labels are on the moving drone (16 #96). Misses: small, fast drones against foliage, trunks and dim courtyards; in blown-out sky the drone is invisible in RGB (unwinnable, discount it).
+* **E40, decision layer refitted on the training sources' tracks**, threshold chosen there by cross-fitted replay:
+
+| Candidate | Declared | False (per h) | Where it gains / loses |
+| :--- | :--- | :--- | :--- |
+| v1 (Halmstad-only track classifier, evidence 5.0) | 54/179 | 0 | - |
+| Track-only refit, accept 10.0 | **102/179** | 17 (4) | Anti-UAV 12 → 59/91; false ones on GAREUD trees, buildings, sky |
+| Track + detector scores, accept 10.0 | 75/179 | 13 (3) | Fewer on trees; DUT 9 → 2/20, FRED day 21 → 6/38 |
+
+* **Neither adopted.** The training windows are lopsided (Anti-UAV 38,833 drone against 649 not-drone), so the classifier has seen little clutter. Next: more not-drone tracks (clutter and birds), not another threshold.
 
 ## 7. What the Training Reveals
 
@@ -691,6 +720,9 @@ Both arms change one thing of the E22c recipe, three seeds each (16 #81). Thresh
 | **E39** (built 2026-10-08, queued last; 16 #86): E24 + DUT train split | The DUT failure is mostly missing data: DUT test AP rises well above E24 | DUT test then measures "seen dataset, unseen images"; the unseen yardstick moves to own footage or Drone-vs-Bird |
 | **E24** (done 2026-10-06, §6.19: **adopted provisionally**): frozen backbone on the E22c recipe | **Result:** DUT AP 0.195 → 0.311 in every seed (sky-only DUT 0.242 → 0.330); daytime Anti-UAV R@10 0.895 → 0.871. Fine-tuning was distorting the pretrained features | - |
 | **E24b / E24c / E24d** (done 2026-10-10, §6.19: **none adopted, E24 stays**; DUT AP 0.166 / 0.227 / 0.169 against E24's 0.311; queued 2026-10-06): freeze 5; freeze 10 then unfreeze at epoch 30 (LP-FT); plain recipe + freeze 10 | One of them keeps E24's DUT gain and wins back the daytime Anti-UAV score | The trade is real at this model size; a stronger frozen backbone (19 §5 rank 5, DINOv3-class) is the next lever |
+| **Read 2026-11-07 (§6.20): E23** beats its control on the full Anti-UAV test in every seed, mostly at night, not under 8 px; **E25** beats E24 on DUT AP in every seed, not at the strictest budget; **E24 at 80 epochs** loses DUT (stays at 40); **E39** lifts Anti-UAV +0.02-0.03 | - | - |
+| **E40** (first pass 2026-11-08, §6.21): decision layer refitted on training-source tracks | More drone clips declared at ≤ 1 false declaration per hour | **Result so far:** 102/179 at 4/h or 75/179 at 3/h (v1 54/179 at 0); not adopted; needs clutter and bird negatives |
+| **Field test `cuas_rf1`** (running 2026-11-07): E25_s1 detector in v1's bundle | RF-DETR's DUT gain survives whole videos, and night/tree clips improve | The AP gain was at loose budgets only |
 | **E26** (done 2026-10-05, §6.9: **adopted**): sequential track decision | **Result:** at ~5 false declarations per hour, 78 against 68 of 91 drone videos declared, 0.8 s sooner (cross-fitted train; val agrees) | - |
 | **E28** (done, §6.11): multi-scale inference on DUT | - | **Result:** +0.03 recall at one false drone per drone gained; the misses are mostly the class. Data (DUT train split) and E13 are the levers |
 | **E30** (done 2026-10-03, §6.15): detector scores calibrated per size bin | - | **Result:** the score bias is per dataset, not per size; calibration made Halmstad worse. Choose thresholds on site footage |
@@ -710,7 +742,7 @@ Both arms change one thing of the E22c recipe, three seeds each (16 #81). Thresh
 3. E1: cells 9-10. E2: cells 11-13. Diagnostics: cells 14-15.
 4. Local (venv `C:\cuas_venv`, [14 §3](14_build_log_and_experiments.md#3-setup)):
    * E11: `experiments/e11_antiuav.py`.
-   * E12: `experiments/build_e12.py`, then `experiments/train_local.py --data C:/cuas_data/e12/data_e12.yaml --name E12_multidata_yolo26s`.
+   * E12: `experiments/build_e12.py`, then `experiments/train_local.py --data D:/cuas_data/e12/data_e12.yaml --name E12_multidata_yolo26s`.
    * Evaluation: `experiments/e12_eval.py <run>`; diagnostics: `experiments/e12_diag.py`.
 5. Everything is seeded (`seed=0`), and the split is deterministic. Expect small run-to-run differences from GPU non-determinism.
 

@@ -7,8 +7,8 @@ Bundle what a Colab run of E14 needs (training data, evaluation sets, code) into
     python experiments/pack_for_colab.py --e23 (cuas_data_e23.zip: the E23 frame stacks of build_e23.py)
     python experiments/pack_for_colab.py --e39 (cuas_data_e39.zip: DUT train tiles of build_e39.py)
 
-Writes C:\\cuas_data\\colab\\cuas_data_e14.zip (paths relative to C:\\cuas_data, so on Colab they unpack under
-any CUAS_DATA root) and C:\\cuas_data\\colab\\cuas_code.zip (cuas/ + experiments/*.py). Images are already
+Writes D:\\cuas_data\\colab\\cuas_data_e14.zip (paths relative to D:\\cuas_data, so on Colab they unpack under
+any CUAS_DATA root) and D:\\cuas_data\\colab\\cuas_code.zip (cuas/ + experiments/*.py). Images are already
 JPEG, so the zip stores them without recompressing. On Colab, paste experiments/colab_run_all.py into one
 cell (E14 train + evaluate, then the M2 detector runs over the Halmstad videos); for E18, experiments/colab_e18.py.
 """
@@ -16,7 +16,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-DATA = Path(r"C:\cuas_data")
+DATA = Path(r"D:\cuas_data")
 REPO = Path(__file__).resolve().parents[1]
 OUT = DATA / "colab"
 FOLDERS = [  # training (data_e14.yaml) + evaluation sets used by e12_eval.py

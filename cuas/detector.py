@@ -50,7 +50,7 @@ class RFDETRDetector:
                                                                          and str(device) != "0" else {})}
         self.model = getattr(rfdetr, self.VARIANTS[variant])(**kw)
         self.names = dict(enumerate(names)) if names else dict(enumerate(self.model.class_names))
-        self.conf, self.res = conf, resolution
+        self.conf, self.res, self.batch = conf, resolution, 8
 
     def __call__(self, images):
         padded = []
@@ -61,8 +61,12 @@ class RFDETRDetector:
             c = np.full((self.res, self.res, 3), 114, np.uint8)
             c[:h, :w] = im
             padded.append(np.ascontiguousarray(c[:, :, ::-1]))      # BGR -> RGB
-        res = self.model.predict(padded, threshold=self.conf)
-        res = res if isinstance(res, list) else [res]
+        # Fixed-size chunks, as for Ultralytics: a large frame needs dozens of crops, and one predict() call on all of
+        # them ran out of GPU memory on the 8 GB card (DUT clips, 2026-11-10; the GPU was otherwise empty).
+        res = []
+        for i in range(0, len(padded), self.batch):
+            r = self.model.predict(padded[i:i + self.batch], threshold=self.conf)
+            res += r if isinstance(r, list) else [r]
         n = len(self.names)       # the head has one more output, "background" (id n), which is not a detection
         return [[(float(x0), float(y0), float(x1 - x0), float(y1 - y0), int(c), float(s))
                  for (x0, y0, x1, y1), c, s in zip(d.xyxy.tolist(), d.class_id.tolist(), d.confidence.tolist())

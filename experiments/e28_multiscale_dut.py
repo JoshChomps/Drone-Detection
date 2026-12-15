@@ -28,7 +28,7 @@ from cuas.eval import evaluate, read_yolo_labels, run_files, split_pairs  # noqa
 from cuas.tiling import grid_tiles  # noqa: E402
 from e15_dut import SPLIT, TILE, Padded  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 BINS = (0, 16, 32, 64, 128, 256, float("inf"))
 
 

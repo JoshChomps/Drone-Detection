@@ -19,7 +19,7 @@ comparisons. This adds, per run and per set:
 Sets: Anti-UAV test (all, and its daytime videos only: night is out of scope) and Halmstad val, native frames; DUT test (never trained on) where <run>/dets_dut<sfx>.json exists,
 or with --dut, which runs the detector on DUT once and caches it (GPU if present, else CPU ~15 min a run); plus the
 small-target sets where <run>/dets_small<sfx>.json exists (e33_center_match.py), for box error only.
-Output: C:/cuas_data/runs/e35_metrics.txt/.json (e35_<run>.txt/.json for one run, e35_metrics_dut.* with --dut,
+Output: D:/cuas_data/runs/e35_metrics.txt/.json (e35_<run>.txt/.json for one run, e35_metrics_dut.* with --dut,
 e35_<NAME>.* with --out NAME). Cached DUT detections are scored even without --dut.
 """
 import json
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cuas.eval import evaluate, match_quality, run_files, split_pairs, video_of  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 BINS = (0, 8, 16, 32, 64, float("inf"))
 GRID = [round(0.05 + 0.01 * k, 2) for k in range(91)]
 

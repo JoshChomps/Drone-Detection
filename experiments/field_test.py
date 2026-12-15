@@ -4,7 +4,7 @@ The step from "scores on test images" to "what the program does on footage": the
 `python -m cuas` (cuas.replay.run), whole videos, every condition the user wants covered (open sky, trees, buildings,
 dusk, night), and the system-level numbers: is the drone declared, how soon, and how many false declarations per hour.
 
-The model is a frozen bundle (C:\\cuas_data\\models\\<name>\\model.json: weights, track classifier, threshold,
+The model is a frozen bundle (D:\\cuas_data\\models\\<name>\\model.json: weights, track classifier, threshold,
 evidence): every field result names the bundle it came from, so results stay comparable while training goes on.
 
     C:\\cuas_venv\\Scripts\\python experiments/field_test.py --set dut_tracking antiuav_test multiview
@@ -45,7 +45,7 @@ from cuas.replay import open_source, run  # noqa: E402
 
 DS = Path(r"D:\cuas_data\datasets")
 OUT = Path(r"D:\cuas_data\field_test")
-MODELS = Path(r"C:\cuas_data\models")
+MODELS = Path(r"D:\cuas_data\models")
 CONDITIONS = Path(__file__).with_name("field_conditions.json")
 NIGHT = 50.0
 VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv", ".m4v", ".mts", ".webm"}
@@ -77,7 +77,7 @@ def set_antiuav_test():
 
 
 def _antiuav_clips(root):
-    mask = cv2.imread(r"C:\cuas_data\antiuav_overlay_mask.png", cv2.IMREAD_GRAYSCALE)
+    mask = cv2.imread(r"D:\cuas_data\antiuav_overlay_mask.png", cv2.IMREAD_GRAYSCALE)
 
     def inpaint(frame):
         return cv2.inpaint(frame, mask, 3, cv2.INPAINT_TELEA) if mask is not None and mask.shape == frame.shape[:2] \
@@ -152,27 +152,71 @@ def set_fred():
     split_dirs = [(s, d) for s in ("test", "train") if (DS / "fred" / "unpacked" / s).exists()
                   for d in sorted((DS / "fred" / "unpacked" / s).iterdir(), key=lambda p: int(p.name) if p.name.isdigit() else 0)]
     for split, d in split_dirs:       # train holds only the dusk sequences 30-33, 35, 36 (never trained on)
-        frames = sorted((d / "RGB").glob("*.jpg"))
-        if not frames:
-            continue
+        frames, gt = _wallclock_sequence(d, "coordinates_rgb.txt")
+        if frames:
+            yield {"set": "fred", "clip": d.name if split == "test" else f"train{d.name}", "source": frames,
+                   "fps": 30.0, "gt": gt}
 
-        def secs(p):
-            h, m, s = p.stem.split("_")[-3:]
-            return 3600 * int(h) + 60 * int(m) + float(s)
-        t = np.array([secs(p) for p in frames])
-        t -= t[0]
-        gt = {}
-        for line in (d / "coordinates_rgb.txt").read_text().split("\n"):
-            if ":" not in line:
-                continue
-            ts, rest = line.split(":", 1)
-            v = rest.split(",")
-            x1, y1, x2, y2 = (float(a) for a in v[:4])
-            n = int(np.argmin(np.abs(t - float(ts))))
-            if abs(t[n] - float(ts)) < 0.02:
-                gt.setdefault(n, []).append(((x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1))
-        yield {"set": "fred", "clip": d.name if split == "test" else f"train{d.name}", "source": frames, "fps": 30.0,
-               "gt": gt}
+
+def _wallclock_sequence(d, label_file, dedupe=False):
+    """FRED / NeRDD layout (same lab): RGB/*.jpg named by wall-clock time, labels `seconds: x1, y1, x2, y2[, ...]`
+    with seconds from the first frame. Returns (frames, {frame index: [(cx, cy, w, h), ...]})."""
+    frames = sorted((d / "RGB").glob("*.jpg"))
+    if not frames:
+        return [], {}
+
+    def secs(p):
+        h, m, s = p.stem.split("_")[-3:]
+        return 3600 * int(h) + 60 * int(m) + float(s)
+    t = np.array([secs(p) for p in frames])
+    t -= t[0]
+    gt = {}
+    for line in (d / label_file).read_text().split("\n"):
+        if ":" not in line:
+            continue
+        ts, rest = line.split(":", 1)
+        v = rest.split(",")
+        x1, y1, x2, y2 = (float(a) for a in v[:4])
+        n = int(np.argmin(np.abs(t - float(ts))))
+        if abs(t[n] - float(ts)) < 0.02:
+            box = ((x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1)
+            if not (dedupe and box in gt.get(n, [])):     # NeRDD repeats some lines (FRED kept as v1 scored it)
+                gt.setdefault(n, []).append(box)
+    return frames, gt
+
+
+def set_nerdd():
+    """TRAINING SOURCE (E41, not a test): the 18 NeRDD sequences on disk (daytime, drone in front of trees; same lab
+    and layout as FRED, so FRED stays the test and NeRDD only teaches). Tracks on the labelled drone are drone
+    examples on foliage; tracks off it on labelled frames are clutter (trees). Unverified: whether a second,
+    unlabelled drone ever flies (then an "off" track would be a drone): audit the off-target windows by eye."""
+    for d in sorted((DS / "nerdd" / "unpacked" / "DATA").glob("Archive_*/*")):
+        frames, gt = _wallclock_sequence(d, "ev_rgb_coordinates.txt", dedupe=True)
+        if frames:
+            yield {"set": "nerdd", "clip": f"{d.parent.name}_{d.name}", "source": frames, "fps": 30.0, "gt": gt,
+                   "obj_class": "drone"}
+
+
+def set_fbd_sv():
+    """TRAINING SOURCE (E41, not a test): FBD-SV-2024, 483 surveillance clips of flying birds (1280x720, 25 fps,
+    1-4 s each; CC BY 4.0). Every labelled box is a bird, so tracks on them are not-drone examples (obj_class bird);
+    frames with no box are unknown. Labels are per-frame VOC XML, `labels/<split>/<clip>_<frame:06d>.xml`."""
+    import xml.etree.ElementTree as ET
+    root = DS / "fbd_sv_2024" / "unpacked" / "FBD-SV-2024"
+    for split in ("train", "val"):
+        for v in sorted((root / "videos" / split).glob("*.mp4")):
+            gt = {}
+            for x in (root / "labels" / split).glob(f"{v.stem}_*.xml"):
+                n = int(x.stem.rsplit("_", 1)[1])
+                boxes = []
+                for o in ET.parse(x).getroot().iter("object"):
+                    b = o.find("bndbox")
+                    x1, y1, x2, y2 = (float(b.find(k).text) for k in ("xmin", "ymin", "xmax", "ymax"))
+                    boxes.append(((x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1))
+                if boxes:
+                    gt[n] = boxes
+            yield {"set": "fbd_sv", "clip": f"{split}_{v.stem}", "source": str(v), "fps": 25.0, "gt": gt,
+                   "obj_class": "bird"}
 
 
 def set_antiuav_trainval():
@@ -191,7 +235,7 @@ def set_halmstad_train():
     the labels, or unlabelled, are unknown (14 section 5: "no label" is not "no drone")."""
     from mcos_decoder import load_groundtruth
     from cuas.datasets.halmstad import NAME_RE, split_videos
-    src = Path(r"C:\cuas_data\halmstad\Data\Video_V")
+    src = Path(r"D:\cuas_data\halmstad\Data\Video_V")
     videos = sorted(src.glob("V_*.mp4"))
     for v, part in split_videos(videos).items():
         m = NAME_RE.search(v.name)
@@ -211,8 +255,9 @@ def set_folder(folder, tag):
 
 SETS = {"dut_tracking": set_dut_tracking, "antiuav_test": set_antiuav_test, "multiview": set_multiview,
         "gareud": set_gareud, "fred": set_fred,
-        "antiuav_trainval": set_antiuav_trainval, "halmstad_train": set_halmstad_train}
-TRAIN_SETS = {"antiuav_trainval", "halmstad_train"}     # sources for fitting the decision layer, never test sets:
+        "antiuav_trainval": set_antiuav_trainval, "halmstad_train": set_halmstad_train,
+        "nerdd": set_nerdd, "fbd_sv": set_fbd_sv}
+TRAIN_SETS = {"antiuav_trainval", "halmstad_train", "nerdd", "fbd_sv"}     # sources for fitting the decision layer, never test sets:
                                                         # their results go to <model>_train, out of the report
 
 
@@ -288,8 +333,13 @@ class Scorer:
             for s, x in zip(fresh, self.recording.rows):
                 # Every classifier window: t, track age, usable, p, then the feature row (FEATURE_NAMES order), so
                 # any classifier or decision rule can be replayed offline on the same tracks (e40_decision.py).
+                # Then the track's centre, size and velocity (cx, cy, max(w, h), vx, vy), for the hand-over replay
+                # (e41_decision.py; results from before 2026-11-08 end at the feature row).
+                bx, by, bw, bh = s["box"]
+                vx, vy = s["velocity_px_s"]
                 self.tracks[s["track_id"]]["windows"].append(
-                    [round(t, 4), round(s["duration_s"], 4), bool(s["p_usable"]), s["drone_prob"], *x])
+                    [round(t, 4), round(s["duration_s"], 4), bool(s["p_usable"]), s["drone_prob"], *x,
+                     round(bx + bw / 2, 1), round(by + bh / 2, 1), round(max(bw, bh), 1), round(vx, 1), round(vy, 1)])
             self.recording.rows.clear()
 
     def _crop(self, frame, box, tid):
@@ -364,6 +414,19 @@ def load_model(name):
     return m
 
 
+_DET = {}
+
+
+def _detector(model):
+    """One detector per process: loading it per clip leaked memory (483 FBD-SV clips ran the laptop out, 2026-11-08)."""
+    key = (str(model["dir"]), model["weights"], model["tile"])
+    if key not in _DET:
+        from cuas.detector import load
+        _DET.clear()
+        _DET[key] = load(str(model["dir"] / model["weights"]), conf=0.1, imgsz=model["tile"])
+    return _DET[key]
+
+
 def run_clip(c, model, out_dir, render, force):
     f = out_dir / c["set"] / f"{c['clip']}.json"
     if f.exists() and not force:
@@ -371,8 +434,7 @@ def run_clip(c, model, out_dir, render, force):
     crops = out_dir / c["set"] / "crops"
     crops.mkdir(parents=True, exist_ok=True)
     from cuas.classify import TrackClassifier
-    from cuas.detector import load
-    det = load(str(model["dir"] / model["weights"]), conf=0.1, imgsz=model["tile"])
+    det = _detector(model)
     drone_cls = next(k for k, v in det.names.items() if v == "drone")
     fps = c.get("fps")
     if not fps:
@@ -384,6 +446,7 @@ def run_clip(c, model, out_dir, render, force):
     r = run(c["source"], detector=det, classifier=rec,
             conf=model["conf"], evidence=model["evidence"], scan_every=model["scan_every"], tile=model["tile"],
             fps=fps, preprocess=c.get("preprocess"), on_frame=sc, quiet=True,
+            handover_s=model.get("handover_s", 0.0),
             out=str(out_dir / c["set"] / f"{c['clip']}.mp4") if render else None)
     src = c["source"] if isinstance(c["source"], str) else str(Path(c["source"][0]).parent)
     res = {"set": c["set"], "clip": c["clip"], "source": src, "model": model["name"], "tags": c.get("tags", []),
@@ -484,9 +547,40 @@ def sheet(clips, out):
     print(f"{len(thumbs)} thumbnails -> {out.parent}")
 
 
+def keep_awake():
+    """Ask Windows not to sleep while this process runs (released when it exits); the laptop slept and rebooted
+    mid-run on 2026-11-10. Same call the AI Trader research job makes. Changes no user setting."""
+    try:
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+    except Exception:
+        pass
+
+
+def wait_quiet_hours():
+    """Sleep between clips while the clock is inside the quiet window (default 02:00-07:30 local), when the other
+    scheduled jobs on this PC use the GPU and RAM (AI Trader S1-A places paper orders at 05:00, SREIT Part 20 runs
+    02:00-04:40, SREIT morning 06:30). Set CUAS_QUIET=none to disable, or CUAS_QUIET=HH:MM-HH:MM to change it."""
+    import os
+    import time
+    from datetime import datetime
+    spec = os.environ.get("CUAS_QUIET", "02:00-07:30")
+    if spec.lower() == "none":
+        return
+    s, e = (tuple(int(x) for x in t.split(":")) for t in spec.split("-"))
+    lo, hi = s[0] * 60 + s[1], e[0] * 60 + e[1]
+    while True:
+        n = datetime.now()
+        m = n.hour * 60 + n.minute
+        if not (lo <= m < hi if lo < hi else m >= lo or m < hi):
+            return
+        print(f"{n:%H:%M} quiet hours {spec}: waiting", flush=True)
+        time.sleep(300)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="cuas_v1", help="frozen bundle in C:\\cuas_data\\models")
+    ap.add_argument("--model", default="cuas_v1", help="frozen bundle in D:\\cuas_data\\models")
     ap.add_argument("--set", nargs="*", default=[], choices=sorted(SETS))
     ap.add_argument("--folder", help="a folder of unlabelled videos (own footage)")
     ap.add_argument("--tag", default="own", help="set name for --folder")
@@ -505,7 +599,9 @@ def main():
     if not a.report:
         clips = [c for s in a.set for c in SETS[s]()] + (list(set_folder(a.folder, a.tag)) if a.folder else [])
         clips = [c for c in clips if not a.clips or c["clip"] in a.clips]
+        keep_awake()
         for i, c in enumerate(clips):
+            wait_quiet_hours()
             r = run_clip(c, model, OUT / f"{model['name']}_train" if c["set"] in TRAIN_SETS else out_dir,
                          a.render, a.force)
             d = r["declarations"]

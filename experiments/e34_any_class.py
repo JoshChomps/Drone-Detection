@@ -10,7 +10,7 @@ then has to reject).
         (CPU. Halmstad val and Anti-UAV test come from the cached native detections; DUT is run once per run on
          the CPU, ~15 min, and cached in <run>/dets_dut<sfx>.json)
 
-Output: C:/cuas_data/runs/e34_any_class.txt/.json.
+Output: D:/cuas_data/runs/e34_any_class.txt/.json.
 """
 import json
 import os
@@ -24,7 +24,7 @@ from cuas.eval import iou, run_files  # noqa: E402
 from e15_dut import SPLIT, Padded  # noqa: E402
 from e33_center_match import cached  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 CONFS = (0.25, 0.40, 0.55)
 
 

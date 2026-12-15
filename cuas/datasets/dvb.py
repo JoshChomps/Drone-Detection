@@ -6,7 +6,7 @@ one line per frame:
     framenum num_objs_in_frame obj1_x_left obj1_y_top obj1_w obj1_h obj1_class obj2_x_left ...
 
 VERIFIED 2026-09-30 on the 77 public training annotation files (github.com/wosdetc/challenge/annotations; copy in
-C:/cuas_data/dvb/annotations), all parsed by this module without error:
+D:/cuas_data/dvb/annotations), all parsed by this module without error:
   * frame numbers start at 0, and every frame has a line (9,086 lines with 0 objects);
   * **only drones are annotated** (119,259 boxes, class "drone" only). Birds are unlabelled distractors, so a
     "bird" track is a detector track that matches no drone label; audit a sample by eye, since "no label" has

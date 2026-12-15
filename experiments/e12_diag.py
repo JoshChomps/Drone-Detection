@@ -1,7 +1,7 @@
 """E12 diagnostics (log: 16 #34): (1) same-threshold Halmstad comparison E2 vs E12; (2) contact sheet of E12 background false alarms
 on Anti-UAV test native frames, so we can see what they are.
 
-    C:\\cuas_venv\\Scripts\\python experiments/e12_diag.py      (contact sheets -> C:/cuas_data/runs/e12_diag/)
+    C:\\cuas_venv\\Scripts\\python experiments/e12_diag.py      (contact sheets -> D:/cuas_data/runs/e12_diag/)
 """
 import random
 import sys
@@ -15,7 +15,7 @@ from cuas.detector import UltralyticsDetector, detect_in_crops  # noqa: E402
 from cuas.eval import evaluate, iou, read_yolo_labels, split_pairs  # noqa: E402
 from cuas.tiling import grid_tiles  # noqa: E402
 
-D = Path("C:/cuas_data")
+D = Path("D:/cuas_data")
 OUT = D / "runs" / "e12_diag"
 OUT.mkdir(parents=True, exist_ok=True)
 HALM = [D / "halmstad_yolo" / "val"] + [D / "halmstad_zoom" / f"k{k}" for k in (2, 3, 4, 6)]

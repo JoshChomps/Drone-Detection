@@ -2,7 +2,7 @@
 E18 cost of the YOLOBirDrone-style add-ons (cuas/arch.py) on YOLO26s at one 640-px tile, before any training:
 parameters, counted FLOPs, GPU latency (PyTorch fp16, batch 1, fused) and CPU latency through ONNX Runtime with 4
 threads (a stand-in for the Pi 5's 4 cores: RELATIVE cost only, the Pi itself is slower). Random weights: latency
-does not depend on the weights. Writes C:/cuas_data/runs/e18_bench.json.
+does not depend on the weights. Writes D:/cuas_data/runs/e18_bench.json.
 
     C:\\cuas_venv\\Scripts\\python experiments/e18_arch_bench.py
 """
@@ -20,7 +20,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cuas.arch import apply_arch, register_onnx_deform  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 VARIANTS = ("", "eca", "mpda", "rmpda", "mpda+rmpda", "aelan", "aelan+mpda+rmpda")
 IMG = 640
 ROUNDS = 3

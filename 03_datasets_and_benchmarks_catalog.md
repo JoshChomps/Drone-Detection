@@ -94,6 +94,7 @@ Drone-vs-Bird videos and LRDD are not obtainable for now, so this is a wide sear
 **Use with care**
 
 * **Seraphim** ([Hugging Face](https://huggingface.co/datasets/lgrzybowski/seraphim-drone-detection-dataset), CC BY 4.0): 83,483 images merged from 23 Kaggle and Roboflow sets, one class. Every image is resized and padded to 640×640 (small targets are no longer at true pixel size), and its card says it mixes real photos with marketing pictures and synthetic images. **Check its source list for DUT or Anti-UAV images before any use**, or the unseen test is contaminated.
+* **Ultralytics Platform sets (2026-10-29; user to download, not on disk yet).** (a) [kartim/drone](https://platform.ultralytics.com/kartim/datasets/drone) (Timo Jaanson): 24,147 images, 1.4 GB, 8 classes, 49,782 boxes, splits 22,054 / 1,482 / 611, updated 2026-05-09. Every image seen is 512×512 with `.rf.<hash>` names, so it is a Roboflow export of a merge, partly augmented; includes helicopters, FPV drones, Shahed-136 imagery. Same caveats as Seraphim: true pixel size lost, **dedupe against `dut_test` and the Anti-UAV test set before any use**, training data only, never a test. (b) [ultralytics/drone-dataset-uav](https://platform.ultralytics.com/ultralytics/datasets/drone-dataset-uav): 1,339 images, 140 MB, one class, 1,467 boxes, mixed sizes 280-4096 px; the Özel 2019 Kaggle set (web-scraped, mostly large close-up drones); no small-target value. Neither has been used in any experiment. Download needs a signed-in account.
 * **Synthetic:** Cranfield synthetic drone set ([Hugging Face](https://huggingface.co/datasets/mazqtpopx/cranfield-synthetic-drone-detection), CC BY 4.0, [arXiv:2411.09077](https://arxiv.org/abs/2411.09077)); SynDroneVision ([Zenodo 13360116](https://zenodo.org/records/13360116): that record holds labels only). Low priority: simulation is for testing here, not training pixels ([19 §6](19_design_review_parameters_and_novel_directions.md)).
 * **Air-to-air (moving camera, another problem):** ARD100 (100 videos, 202,467 frames, tiny drones; [repo](https://github.com/Irisky123/YOLOMG), **Baidu only**), NPS-Drones, FL-Drones, ARD-MAV, Det-Fly.
 * **RGB + event:** GAREUD ([repo](https://github.com/coconut-xia/GAREUD)), SkyEV, MM-UAV. RGB halves usable; not read in detail.
@@ -156,6 +157,23 @@ Searched for the field test (14 §5, 16 #93) after the user put night and tree b
 | `usc_drone` | USC/MCL drone, 9 campus sequences (19,138 frames, 15 fps) + 25 internet videos | Trees, buildings | `groundtruth_rect.txt`, sparse | 9 of the 30 clips its card lists |
 | `gimbaled_uav` | Gimbaled UAV tracking, 2448×2048 on a moving gimbal + RTK, CC0 | Sky, horizon trees, range truth | Tracker outputs, no hand boxes | Download was still running on 2026-10-22 |
 
+### 2.5 Datasets the User Fetches (living log, started 2026-11-08)
+
+Everything that cannot be downloaded by script (login, browser-only link, email or data agreement). **Update the Status column whenever one moves**; on arrival, put it in `D:\cuas_data\datasets\<folder>\` with a `SOURCE.txt` (link, date, licence), and before any training use dedupe against `dut_test` and the Anti-UAV test. Ordered by fit to the current priorities (decision layer, FRED/trees, night). Details and the dead ends are in §2.2, §2.4 and `D:\cuas_data\datasets\_search_2026-10-22.md` §2-3.
+
+| # | Dataset | Why now | How to get it | Folder | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | **Own footage** (doc [20](20_field_sessions_own_footage.md)) | The only truly unseen test; target-free hours give false declarations per hour; flight logs give range | Film the club drones; first needs the camera model and video mode, each drone's model and span | `D:\cuas_data\field\<date>\` | Waiting on camera and drone details |
+| 2 | **Drone-vs-Bird videos** | Drones and birds in the same long-range video: negatives for the decision layer, an unseen test set | Data agreement emailed 2026-09-30; annotations already in `D:\cuas_data\dvb\annotations` | `D:\cuas_data\dvb\` | Requested, no videos yet: chase |
+| 3 | **IEEE DataPort "drone datasets"** (11,490 IR-visible UAV pairs, day + night), "MMC UAV", "MMA-UAVA" | Night visible-light drones | IEEE DataPort login (some need a subscription); check viewpoint and licence first | `D:\cuas_data\datasets\ieee_<name>\` | Not started |
+| 4 | **Roboflow / Kaggle "drone at night"** sets | Night | Login or API key; small sets of mixed quality | `D:\cuas_data\datasets\rf_night\` | Not started (optional) |
+| 5 | **MMAUD** (ntu-aris) | 5 DJI models, total-station range truth | OneDrive in a browser (scripted download refused); 11-20 GB per sequence | `D:\cuas_data\datasets\mmaud\` (empty) | Not started |
+| 6 | **UETT4K Anti-UAV** | 33,601 4K images from real video, varied conditions | SharePoint link in a browser (may need a Microsoft login) | `D:\cuas_data\datasets\uett4k\` | Not started |
+| 7 | **MAV-VID** | 64 drone videos | Bitbucket "Download repository" in a browser (the clone fails on Windows) | `D:\cuas_data\datasets\mav_vid\` (empty) | Not started |
+| 8 | **Ultralytics `kartim/drone`** (24,147 images) and **`ultralytics/drone-dataset-uav`** (1,339) | More drone variety (use with care: 512×512 Roboflow merge) | Sign in at platform.ultralytics.com | `D:\cuas_data\datasets\kartim_drone\`, `ul_drone_uav\` | User said they would (2026-10-29); not on disk |
+| 9 | **LRDDv2 / v3** (Drexel) | Small drones, range truth, trees and occlusion | Email the iMaPLe lab; page says access is on hold | — | Not asked yet |
+| 10 | **SussexDrone** | 211 videos, drones **and birds**, trees | Not released; due on Sussex Figshare "autumn 2026" | — | Watch github.com/ElifCntr/SussexDrone |
+
 ## 3. Dataset Notes
 
 ### Anti-UAV and Anti-UAV410
@@ -168,7 +186,7 @@ Searched for the field test (14 §5, 16 #93) after the user put night and tree b
 * Annotations are public on GitHub. The videos are distributed by the challenge organisers (check the repo for current terms).
 * **Checked 2026-09-30** (the organisers' reply to our request, plus the 77 annotation files parsed with `cuas.datasets.dvb`):
   * **Only the training set is given.** The challenge test videos and their annotations are withheld. We split the training videos by video into our own train/val/test. Our numbers are therefore **not comparable** with published challenge results, which use the hidden test set.
-  * The training annotations are the public GitHub files, not part of the email delivery. Copy in `C:\cuas_data\dvb\annotations`.
+  * The training annotations are the public GitHub files, not part of the email delivery. Copy in `D:\cuas_data\dvb\annotations`.
   * 77 videos, 106,485 frames (175-4,612 per video, median 925), 119,259 boxes. Frames start at 0; every frame has a line (9,086 with no object).
   * **Only drones are annotated.** Birds are unlabelled distractors ("parrot" in file names is the Parrot drone brand).
   * **Real small targets:** widths 4-1,403 px, median 25. 29% of boxes are under 16 px, 62% under 32 px. This is the real-footage check that the zoom-out mosaics (optimistic) could not give.

@@ -3,7 +3,7 @@
 A stepped-back review of the whole project on 2026-10-01: the code, the method, every parameter that matters, and which newer research is worth testing. It records what was found, what was fixed, what the new measurements say and what to run next. Run-by-run detail is in [16 #54, #56](16_training_run_log.md#2026-10-01-design-review-fixes-system-evaluation-degradation-sweep); results and interpretation are folded into [14](14_build_log_and_experiments.md) and [15](15_detector_training_methods_and_findings.md).
 
 > [!NOTE]
-> Written 2026-10-01. Numbers come from files in `C:\cuas_data` (named where used) or from the Colab output of `colab_e18.py` pasted that day. Papers in §5 were checked at their arXiv pages; **only abstracts were read**, so their claims are the authors' and none has been run here.
+> Written 2026-10-01. Numbers come from files in `D:\cuas_data` (named where used) or from the Colab output of `colab_e18.py` pasted that day. Papers in §5 were checked at their arXiv pages; **only abstracts were read**, so their claims are the authors' and none has been run here.
 
 ---
 
@@ -79,7 +79,7 @@ What follows:
   | E14 recipe, seed 1 (`E18_base_s1`) | 0.25 | 0.900 | 64 |
 
   The spread (46-159) follows the seed and the checkpoint more than the recipe. The −44% reported for hard negatives was one pair of `best.pt` weights matched at one validation recall. Comparing final weights, hard negatives give 46 against 62: a smaller gain in the same direction, from one seed. It takes three seeds per arm to say.
-* **The paired comparison on final weights** (`compare_runs.py --match E12_multidata_yolo26s@last E14_hardneg_yolo26s_L4@last`, 16 #59; `C:\cuas_data\runs\cmp_E12_E14L4_last.txt`), E12 at 0.55 and E14 at 0.37 (matched validation recall):
+* **The paired comparison on final weights** (`compare_runs.py --match E12_multidata_yolo26s@last E14_hardneg_yolo26s_L4@last`, 16 #59; `D:\cuas_data\runs\cmp_E12_E14L4_last.txt`), E12 at 0.55 and E14 at 0.37 (matched validation recall):
   * Anti-UAV test: background false alarms −35.8 per 1000 frames [−64.1, −15.5] (126 → 53 boxes), recall −0.017 [−0.046, +0.010].
   * Anti-UAV val: 256 → 11 background boxes.
   * Halmstad val: recall +0.226 [+0.133, +0.335] (0.765 → 0.991), with 15 background boxes against 0.
@@ -112,7 +112,7 @@ What follows:
 
 ### 3.2 E21: degraded real frames
 
-Source: `C:\cuas_data\runs\E12_multidata_yolo26s\reports\e21_E12_multidata_yolo26s.txt`.
+Source: `D:\cuas_data\runs\E12_multidata_yolo26s\reports\e21_E12_multidata_yolo26s.txt`.
 
 E12 at its threshold (0.4). Each evaluation image is degraded just before the detector sees it. Drone recall:
 
@@ -139,7 +139,7 @@ E12 at its threshold (0.4). Each evaluation image is degraded just before the de
 
 ### 3.3 E20: the whole system on held-out videos
 
-Source: `C:\cuas_data\m2\e20_system_dets_E12.txt`.
+Source: `D:\cuas_data\m2\e20_system_dets_E12.txt`.
 
 `experiments/e20_system_eval.py` runs detections → tracker → track classifier → label, frame by frame, over the 57 Halmstad validation videos (23 drone, 34 non-drone; 5.9 minutes of non-drone video). The track classifier is fitted on the train videos only.
 
@@ -172,7 +172,7 @@ Ultralytics picks `best.pt` by 4-class mAP50-95, which is not this project's obj
 | Halmstad val at 0.55 | 0.310 / 0.995 / 0 | 0.765 / 0.996 / 0 |
 
 * **At matched test recall (~0.895), `last.pt` has half the background false alarms** (62 against 133). That is as large as the hard-negative effect E14 was run to measure. On Anti-UAV val the order reverses (at recall 0.964: 141 against 107).
-* **E14 shows the same thing more strongly** (`best.pt` epoch 13, `last.pt` epoch 28; `C:\cuas_data\runs\best_vs_last.txt`): at test recall ~0.90, 46 against 159; test at 0.55, recall 0.840 against 0.762 with 7.9 against 14.7 false alarms; and here Anti-UAV val agrees (at recall ~0.97: 3.4 against 16.9). In both runs the later weights are better on the held-out test.
+* **E14 shows the same thing more strongly** (`best.pt` epoch 13, `last.pt` epoch 28; `D:\cuas_data\runs\best_vs_last.txt`): at test recall ~0.90, 46 against 159; test at 0.55, recall 0.840 against 0.762 with 7.9 against 14.7 false alarms; and here Anti-UAV val agrees (at recall ~0.97: 3.4 against 16.9). In both runs the later weights are better on the held-out test.
 * **`best.pt` is not better on this project's metric, and the choice of checkpoint moves the result as much as the experiments do.** Early stopping also ends each run at a different epoch (E12 36, E14 28, E18_base_s1 40), so "last" is not the same thing across runs either.
 * **Rule from now on:** a fixed number of epochs, no early stopping (`--patience 100`), and the final (EMA) weights for every run, scored with `e12_eval.py <run>@last`, so the checkpoint is not a free variable.
 * **How many epochs: 40, not 25.** This document first said 25, reasoning that every `best.pt` came at epoch 12-21. That used the criterion this section shows to be wrong (validation mAP). The only direct evidence points the other way: the later weights were better on the held-out test at epochs 28 and 36. 40 is also the schedule the learning-rate decay and the mosaic-free last 10 epochs were set for in every run, and `E18_base_s1` and `E18_full_s0` already ran all of it. **Whether more than 40 helps is untested:** `E18_base_s1_e80` (seed 1 again, 80 epochs) is queued to answer it against `E18_base_s1`.
@@ -243,7 +243,7 @@ The user's running cell (the old queue) finished the three ablations before the 
 
 ### 3.7 E13: drone-only training
 
-Sources: `C:\cuas_data\runs\eval_E13_droneonly_s0.txt`, `cmp_E13_droneonly_s0.txt`, `e15_E13_droneonly_s0.txt` (16 #61).
+Sources: `D:\cuas_data\runs\eval_E13_droneonly_s0.txt`, `cmp_E13_droneonly_s0.txt`, `e15_E13_droneonly_s0.txt` (16 #61).
 
 E15 found that the four-class model boxes many DUT drones as helicopter or airplane. E13 tested the obvious fix: train with drone labels only (`--classes 0`), so nothing else can take the box.
 
@@ -300,7 +300,7 @@ Asked 2026-10-02. The detector's unseen-dataset failure (§3.6, §3.7) is a data
 
 Run 2026-10-03 on the final weights of plain seeds 1 and 2 and E22a seeds 1 and 2 (16 #66). No training.
 
-**E30: per-size score calibration.** Source: `C:\cuas_data\runs\e30_size_calibration.txt`.
+**E30: per-size score calibration.** Source: `D:\cuas_data\runs\e30_size_calibration.txt`.
 
 | Median score of correct "drone" boxes, 32-64 px wide | Plain s1 | Plain s2 | E22a s1 | E22a s2 |
 | :--- | ---: | ---: | ---: | ---: |
@@ -459,16 +459,16 @@ This revisits [11 row 9](11_research_deliberations_and_user_pushback_log.md#1-pu
 `python -m cuas <video | camera index | stream URL>` runs the whole pipeline (`cuas/replay.py`): motion cueing → crops → detector → tracker → track classifier → TTC → rules floor, with an annotated video, a per-frame CSV and an events file (one JSON line when a track is declared a drone or raises its response).
 
 ```
-python -m cuas clip.mp4 --weights C:/cuas_data/runs/E12_multidata_yolo26s/weights/best.pt --clf C:/cuas_data/m2/track_clf_dets_E12.pkl --out out.mp4 --events events.jsonl
+python -m cuas clip.mp4 --weights D:/cuas_data/runs/E12_multidata_yolo26s/weights/best.pt --clf D:/cuas_data/m2/track_clf_dets_E12.pkl --out out.mp4 --events events.jsonl
 python -m cuas 0 --weights best.pt --clf track_clf.pkl --show
-python -m cuas.sim --out C:/cuas_data/sim/approach.avi
-python -m cuas C:/cuas_data/sim/approach.avi --weights blob --out C:/cuas_data/sim/approach_out.mp4
+python -m cuas.sim --out D:/cuas_data/sim/approach.avi
+python -m cuas D:/cuas_data/sim/approach.avi --weights blob --out D:/cuas_data/sim/approach_out.mp4
 ```
 
 * The detector needs the GPU venv (`C:\cuas_venv\Scripts\python -m cuas ...`); `--weights blob` (the simulator's stand-in) does not.
 * A live source is timed by the clock at capture, a file by its frame number.
 * **Tested end to end** on a simulated scene (three targets; only the closing one escalates; TTC within 0.6 s of truth at the end) and scored on real held-out video by E20.
-* **Run on real video** with the E12 detector and the track classifier (`C:\cuas_data\demo\`): V_DRONE_037 declared a drone 1.07 s after it appeared; V_BIRD_034 and V_AIRPLANE_017 produced no declaration and no alert. About 52 ms per frame for the detector (one 640×512 tile, batch 1, laptop GPU shared with another job) and 8 ms for tracking and classification.
+* **Run on real video** with the E12 detector and the track classifier (`D:\cuas_data\demo\`): V_DRONE_037 declared a drone 1.07 s after it appeared; V_BIRD_034 and V_AIRPLANE_017 produced no declaration and no alert. About 52 ms per frame for the detector (one 640×512 tile, batch 1, laptop GPU shared with another job) and 8 ms for tracking and classification.
 * **Not yet run on a live camera.** The code path differs only in the time stamp (clock at capture instead of frame number).
 
 ---
@@ -619,13 +619,13 @@ Added 2026-10-01 (16 #59) after the request for a larger net than §9's four sou
 * **Treating sparsely labelled data as fully labelled.**
   * The worry: Halmstad labels one target per frame and Anti-UAV one drone per sequence. Unlabelled *frames* are no longer used as background (14 §5), but an unlabelled second drone inside a training tile would still be trained as "nothing". The literature has remedies for exactly this ([Zhang et al.](https://arxiv.org/abs/2002.05274), [SparseDet](https://arxiv.org/abs/2201.04620)).
   * The count (16 #59): E12 `best.pt` over its own 10,272 training tiles. Confident (≥ 0.4) "drone" boxes that touch no label: **13 in 6,694 Halmstad tiles** (6 videos) and **12 in 3,578 Anti-UAV tiles** (11 sequences).
-  * The contact sheets (`C:\cuas_data\runs\unlabelled_halmstad.png`, `unlabelled_antiuav.png`): the Halmstad boxes are specks of 15-40 px in sky and treeline, a few visibly an object; the Anti-UAV boxes are mostly night lights and building edges, with two that look like drones.
+  * The contact sheets (`D:\cuas_data\runs\unlabelled_halmstad.png`, `unlabelled_antiuav.png`): the Halmstad boxes are specks of 15-40 px in sky and treeline, a few visibly an object; the Anti-UAV boxes are mostly night lights and building edges, with two that look like drones.
   * **So at most a handful of unlabelled drones in 10,272 tiles: not a fault worth an experiment.** E29 (reviewed pseudo-labels) is not scheduled.
   * Limits: the model was trained on these tiles to call such objects background, so this is a lower bound; only "drone" boxes were counted, not unlabelled birds. A stricter check needs weights that never saw the tiles (cross-fitting), worth doing only if a false-alarm analysis points back here.
 
 ### 10.3 E28: a second, coarser look at the frame (run here)
 
-Source: `C:\cuas_data\runs\E12_multidata_yolo26s\reports\e28_E12_multidata_yolo26s.txt`.
+Source: `D:\cuas_data\runs\E12_multidata_yolo26s\reports\e28_E12_multidata_yolo26s.txt`.
 
 **Question.** E15 found recall of only 0.06-0.12 for DUT drones wider than 64 px. Native 640-px tiles cut a close drone at tile edges and show it larger than most of the training data. Winners of the challenges run the whole frame as well as slices. Does a coarser look find those drones?
 
@@ -708,7 +708,7 @@ Added 2026-10-04 (16 #68) after the question: evaluate the type of validation an
 
 ### 11.3 E35: the scores that were missing
 
-Source: `C:\cuas_data\runs\e35_metrics.txt`. Final weights, native frames, "drone" boxes at IoU ≥ 0.3.
+Source: `D:\cuas_data\runs\e35_metrics.txt`. Final weights, native frames, "drone" boxes at IoU ≥ 0.3.
 
 | Anti-UAV test | Plain: seeds 1 / 2 / 0 | E22a: seeds 1 / 2 / 0 | E22b: seed 1 |
 | :--- | ---: | ---: | ---: |

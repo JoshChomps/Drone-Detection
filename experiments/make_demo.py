@@ -8,7 +8,7 @@ Part 2: the same drone video put through blur + sensor noise + compression (the 
         threshold. A counter shows in how many frames each has drawn a "drone" box.
 
     C:\\cuas_venv\\Scripts\\python experiments/make_demo.py            (CPU, a few minutes)
-    -> C:/cuas_data/demo/progress_demo.mp4
+    -> D:/cuas_data/demo/progress_demo.mp4
 
 It is a picture of progress, not a measurement: three videos, one dataset, in-domain. The numbers are in 15 and 19.
 """
@@ -27,7 +27,7 @@ from cuas.detector import UltralyticsDetector  # noqa: E402
 from cuas.replay import run  # noqa: E402
 from e21_degradation import field  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 VIDEOS = D / "halmstad" / "Data" / "Video_V"
 OUT = D / "demo"
 W, H, BAND, FPS = 1280, 512, 44, 30

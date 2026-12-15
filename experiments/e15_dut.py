@@ -7,7 +7,7 @@ letting Ultralytics upscale them, so a 10-px drone stays 10 px (13 section 3.1).
 DUT's detection images carry no video ids, so the 95% intervals resample images: narrower than a per-video interval
 would be if the images come from a few videos. Check the file names on receipt.
 
-    C:\\cuas_venv\\Scripts\\python -m cuas.datasets.dut --src <unzipped test folder> --dst C:/cuas_data/dut_test
+    C:\\cuas_venv\\Scripts\\python -m cuas.datasets.dut --src <unzipped test folder> --dst D:/cuas_data/dut_test
     C:\\cuas_venv\\Scripts\\python experiments/e15_dut.py E12_multidata_yolo26s E14_hardneg_yolo26s
     ... e15_dut.py --out e15_e18.json E14_hardneg_yolo26s_L4 E18_full_s0   (default output: runs/e15_dut.json)
 """
@@ -23,7 +23,7 @@ from cuas.detector import load as load_detector  # noqa: E402
 from cuas.eval import (bootstrap_ci, evaluate, format_report, image_counts, iou, read_yolo_labels,  # noqa: E402
                        recall_precision, run_files, run_split, split_pairs, w_min)
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))  # CUAS_DATA overrides it (e.g. on Colab)
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))  # CUAS_DATA overrides it (e.g. on Colab)
 SPLIT = D / "dut_test"
 TILE = 640
 

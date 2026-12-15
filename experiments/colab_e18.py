@@ -282,12 +282,12 @@ if not (DATA / "e14" / "data_e14.yaml").exists():
 if not (DATA / "runs").is_symlink():
     sh(f"mkdir -p {RUNS_DRIVE} && cp -rn {DATA}/runs/. {RUNS_DRIVE}/ && rm -rf {DATA}/runs && ln -s {RUNS_DRIVE} {DATA}/runs")
 yaml = DATA / "e14" / "data_e14_colab.yaml"
-yaml.write_text((DATA / "e14" / "data_e14.yaml").read_text().replace("C:/cuas_data", str(DATA)))
+yaml.write_text((DATA / "e14" / "data_e14.yaml").read_text().replace("D:/cuas_data", str(DATA)))
 E22C = DATA / "e22c" / "data_e22c_colab.yaml"       # E22c's data: E14's plus the pasted-drone tiles
 if (UP / "cuas_data_e22c.zip").exists():
     if not (DATA / "e22c" / "data_e22c.yaml").exists():
         sh(f"unzip -q -o {UP / 'cuas_data_e22c.zip'} -d {DATA}")
-    E22C.write_text((DATA / "e22c" / "data_e22c.yaml").read_text().replace("C:/cuas_data", str(DATA)))
+    E22C.write_text((DATA / "e22c" / "data_e22c.yaml").read_text().replace("D:/cuas_data", str(DATA)))
 E23, E23S = DATA / "e23_k3", DATA / "e23_k0"       # E23: frame stacks; E23ctl: frame t in all three channels
 if (UP / "cuas_data_e23.zip").exists():
     if not (E23 / "data_e23.yaml").exists():
@@ -298,13 +298,13 @@ if (UP / "cuas_data_e23.zip").exists():
         if not (r / "runs").exists():
             (r / "runs").symlink_to(RUNS_DRIVE)
     yml = (E23 / "data_e23.yaml").read_text()
-    (E23 / "data_e23_colab.yaml").write_text(yml.replace("C:/cuas_data", str(DATA)))
-    (E23S / "data_e23_colab.yaml").write_text(yml.replace("C:/cuas_data/e23_k3", str(E23S)))
+    (E23 / "data_e23_colab.yaml").write_text(yml.replace("D:/cuas_data", str(DATA)))
+    (E23S / "data_e23_colab.yaml").write_text(yml.replace("D:/cuas_data/e23_k3", str(E23S)))
 E39 = DATA / "e39" / "data_e39_colab.yaml"         # E22c's data plus DUT train tiles
 if (UP / "cuas_data_e39.zip").exists() and E22C.exists():
     if not (DATA / "e39" / "data_e39.yaml").exists():
         sh(f"unzip -q -o {UP / 'cuas_data_e39.zip'} -d {DATA}")
-    E39.write_text((DATA / "e39" / "data_e39.yaml").read_text().replace("C:/cuas_data", str(DATA)))
+    E39.write_text((DATA / "e39" / "data_e39.yaml").read_text().replace("D:/cuas_data", str(DATA)))
 have_base = (RUNS_DRIVE / BASE / "dets_native.json").exists()
 print(f"setup ok | base {BASE} evaluated: {have_base}" + ("" if have_base else
       "  (run colab_run_all.py to the end first; paired comparisons are skipped until then)"))
@@ -432,4 +432,13 @@ if DUT_RUNS and not done(f"e35_dut_all_{len(DUT_RUNS)}"):     # keyed by the num
 
 print("\nALL DONE. Send back this cell's output. On Drive (MyDrive/cuas_runs/): the run folders and the loose")
 print("eval_*_last.txt, cmp_*_last.txt, e15_*_last.txt/.json, e21_*_last.txt/.json files. Download them into")
-print("C:/cuas_data/runs/ (same names) for the local write-up, then run: python tools/tidy_runs.py --apply")
+print("D:/cuas_data/runs/ (same names) for the local write-up, then run: python tools/tidy_runs.py --apply")
+
+# Release the GPU once the queue is finished, so an idle L4 does not keep using compute units (user, 2026-11-07).
+# Everything is already on Drive and the printed output stays in the notebook. Set AUTO_DISCONNECT = False to keep it.
+AUTO_DISCONNECT = True
+if AUTO_DISCONNECT:
+    print("Disconnecting the runtime (AUTO_DISCONNECT = True).", flush=True)
+    time.sleep(5)
+    from google.colab import runtime
+    runtime.unassign()

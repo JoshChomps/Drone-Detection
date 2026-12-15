@@ -41,8 +41,8 @@ from cuas.eval import iou  # noqa: E402
 from cuas.pipeline import TrackPipeline  # noqa: E402
 from cuas.track_features import FEATURE_NAMES  # noqa: E402
 
-SRC = Path(r"C:\cuas_data\halmstad\Data\Video_V")
-OUT = Path(r"C:\cuas_data\m2")
+SRC = Path(r"D:\cuas_data\halmstad\Data\Video_V")
+OUT = Path(r"D:\cuas_data\m2")
 CONF = 0.4          # the score that starts a track, and the frame-alarm threshold
 HOLDS = (0.0, 0.5, 1.0)
 
@@ -178,5 +178,5 @@ def main(tag):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tag", default="dets_E12", help="detections file <tag>.json.gz and features_<tag>.csv in C:/cuas_data/m2")
+    ap.add_argument("--tag", default="dets_E12", help="detections file <tag>.json.gz and features_<tag>.csv in D:/cuas_data/m2")
     main(ap.parse_args().tag)

@@ -93,7 +93,7 @@ Also once per session: camera position and lens height, the two landmarks, each 
 
 ## 7. After the Session
 
-**The user:** copy everything, untouched, to `C:\cuas_data\field\<YYYY-MM-DD>\` with three folders: `video\`, `logs\` (flight logs as the drone or app saved them), `notes\` (the clip log, photos of the setup). Data stays out of the project folder.
+**The user:** copy everything, untouched, to `D:\cuas_data\field\<YYYY-MM-DD>\` with three folders: `video\`, `logs\` (flight logs as the drone or app saved them), `notes\` (the clip log, photos of the setup). Data stays out of the project folder.
 
 **The analysis side:**
 1. A reader for the flight-log format (PX4 exists: `ulog2csv` → `cuas.sim.from_px4_csv`; DJI, ArduPilot and others are written when the first log arrives).

@@ -6,7 +6,7 @@ train 5,200 / val 2,600 / test 2,200; resolutions from 160x240 to 5616x3744; 35+
 The annotation format is not stated in the paper; secondary sources describe one Pascal-VOC-style XML per image
 (<size>, <object><bndbox>xmin ymin xmax ymax). convert() fails loudly if it finds no such annotations.
 
-    python -m cuas.datasets.dut --src C:/cuas_data/dut_raw/test --dst C:/cuas_data/dut_test
+    python -m cuas.datasets.dut --src D:/cuas_data/dut_raw/test --dst D:/cuas_data/dut_test
 """
 import argparse
 import shutil

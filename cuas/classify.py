@@ -36,40 +36,47 @@ class TrackClassifier:
         self.n_splits, self.seed = n_splits, seed
         self.band, self.min_duration, self.max_out_of_range = band, min_duration, max_out_of_range
 
-    def _model(self):
+    def _model(self, weighted: bool = False):
+        # With caller weights (E41: each source's drone and not-drone windows weighted equally), the weights already
+        # balance the classes; "balanced" on top would re-weight by the raw counts again.
         from sklearn.ensemble import HistGradientBoostingClassifier
-        return HistGradientBoostingClassifier(class_weight="balanced", random_state=self.seed)
+        return HistGradientBoostingClassifier(class_weight=None if weighted else "balanced", random_state=self.seed)
 
     def _X(self, X):
         return np.asarray(X, float)[:, self._keep]
 
-    def fit(self, X, y, groups):
+    def fit(self, X, y, groups, sample_weight=None):
         # Small data: sklearn's default of one OpenMP thread per core made each fit ~50x slower on this laptop
         # (3.1 s vs 0.06 s, 16 threads vs 1; 16 #46). One thread is fastest here.
         from threadpoolctl import threadpool_limits
         with threadpool_limits(limits=1, user_api="openmp"):
-            return self._fit(X, y, groups)
+            return self._fit(X, y, groups, sample_weight)
 
-    def _fit(self, X, y, groups):
+    def _fit(self, X, y, groups, sample_weight=None):
+        """sample_weight (optional): per-window weights used by the model AND the calibrator, so the calibrated p
+        carries the weighted drone share, which becomes `prior` (cuas.decide takes it out again)."""
         from sklearn.isotonic import IsotonicRegression
         from sklearn.model_selection import StratifiedGroupKFold
         X, y = np.asarray(X, float), np.asarray(y, int)
-        self.prior = float(y.mean())                     # drone share the calibrated p carries (cuas.decide)
+        sw = None if sample_weight is None else np.asarray(sample_weight, float)
+        wt = sw is not None
+        self.prior = float(np.average(y, weights=sw))    # drone share the calibrated p carries (cuas.decide)
         cols = np.array([FEATURE_NAMES.index(f) for f in self.features])
         self._keep = cols[np.isfinite(X[:, cols]).any(axis=0)]      # drop features never measured (all NaN)
         Xk = X[:, self._keep]
         oof = np.zeros(len(y))
         for tr, te in StratifiedGroupKFold(self.n_splits, shuffle=True, random_state=self.seed).split(Xk, y, groups):
-            oof[te] = self._model().fit(Xk[tr], y[tr]).predict_proba(Xk[te])[:, 1]
+            oof[te] = self._model(wt).fit(Xk[tr], y[tr], sample_weight=None if sw is None else sw[tr]) \
+                .predict_proba(Xk[te])[:, 1]
         self.oof_raw = oof
         iso = lambda: IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip")   # noqa: E731
         # Honest calibrated out-of-fold probabilities: the calibrator for each fold is fitted on the OTHER folds'
         # scores (scoring an isotonic fit on its own training scores gives ECE ~0 by construction; 16 #46).
         self.oof_prob = np.zeros(len(y))
         for tr, te in StratifiedGroupKFold(self.n_splits, shuffle=True, random_state=self.seed + 1).split(Xk, y, groups):
-            self.oof_prob[te] = iso().fit(oof[tr], y[tr]).predict(oof[te])
-        self.calibrator = iso().fit(oof, y)              # deployed calibrator: fitted on all out-of-fold scores
-        self.model = self._model().fit(Xk, y)
+            self.oof_prob[te] = iso().fit(oof[tr], y[tr], sample_weight=None if sw is None else sw[tr]).predict(oof[te])
+        self.calibrator = iso().fit(oof, y, sample_weight=sw)   # deployed calibrator: all out-of-fold scores
+        self.model = self._model(wt).fit(Xk, y, sample_weight=sw)
         self.lo, self.hi = np.nanpercentile(Xk, 1, axis=0), np.nanpercentile(Xk, 99, axis=0)
         return self
 

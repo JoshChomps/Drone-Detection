@@ -24,7 +24,7 @@ from cuas.detector import load as load_detector  # noqa: E402
 from cuas.eval import (bootstrap_ci, evaluate, format_report, image_counts, recall_precision,  # noqa: E402
                        run_files, run_split, split_pairs, video_of, w_min)
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))  # CUAS_DATA overrides it (e.g. on Colab)
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))  # CUAS_DATA overrides it (e.g. on Colab)
 RUN = sys.argv[1] if len(sys.argv) > 1 else "E12_multidata_yolo26s"
 NAME, WEIGHTS, SFX = run_files(RUN)
 CONFS = (0.1, 0.25, 0.4, 0.55, 0.7)

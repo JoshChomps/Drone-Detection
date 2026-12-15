@@ -15,7 +15,7 @@ alarms are 30 per 1000 images (the R@30 point of E35), so the composition is com
 A contact sheet of the most confident false alarms of each recipe (seed 1) is written to look at.
 
     python experiments/e36_false_alarm_map.py        (CPU, ~5 min; needs <run>/dets_native_last.json and dets_dut_last.json)
-Output: C:/cuas_data/runs/e36_false_alarm_map.txt / .json, e36_sheet_<set>.png
+Output: D:/cuas_data/runs/e36_false_alarm_map.txt / .json, e36_sheet_<set>.png
 """
 import json
 import os
@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cuas.eval import iou, read_yolo_labels, split_pairs  # noqa: E402
 from e15_dut import SKY_T, SPLIT as DUT_SPLIT, ring_texture  # noqa: E402
 
-D = Path(os.environ.get("CUAS_DATA", "C:/cuas_data"))
+D = Path(os.environ.get("CUAS_DATA", "D:/cuas_data"))
 RECIPES = {"plain": "E18_base", "E22a": "E22a", "E22c": "E22c"}
 SEEDS = (1, 2, 0)
 WIDTHS = (0, 8, 16, 32, 64, float("inf"))

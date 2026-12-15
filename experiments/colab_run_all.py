@@ -96,7 +96,7 @@ if not (DATA / "runs").is_symlink():
     # E12's weights come in the data zip; move them to Drive, then make runs/ point at Drive.
     sh(f"mkdir -p {RUNS_DRIVE} && cp -rn {DATA}/runs/. {RUNS_DRIVE}/ && rm -rf {DATA}/runs && ln -s {RUNS_DRIVE} {DATA}/runs")
 yaml = DATA / "e14" / "data_e14_colab.yaml"
-yaml.write_text((DATA / "e14" / "data_e14.yaml").read_text().replace("C:/cuas_data", str(DATA)))
+yaml.write_text((DATA / "e14" / "data_e14.yaml").read_text().replace("D:/cuas_data", str(DATA)))
 n_img = sum(1 for _ in DATA.rglob("*.jpg"))
 print(f"setup ok: {n_img} images (expected 25,520: 15,480 train + 3,221 val + eval sets)")
 train = f"{sys.executable} experiments/train_local.py"
@@ -138,8 +138,8 @@ if not done("e15"):
        show=r".")
     mark("e15")
 
-print("\nALL DONE. Download from MyDrive/cuas_runs/ into C:\\cuas_data\\runs\\ (same names):")
+print("\nALL DONE. Download from MyDrive/cuas_runs/ into D:\\cuas_data\\runs\\ (same names):")
 print(f"  {RUN}/  (at least weights/best.pt, e12_eval.json, dets_native.json, results.csv, args.yaml)")
 print(f"  eval_{RUN}.txt, e15_dut.txt, e15_dut.json, E14_L4_train.log, E14_colab_smoke.log")
-print("  m2/dets_E12.json.gz and m2/dets_E14L4.json.gz  ->  C:\\cuas_data\\m2\\")
+print("  m2/dets_E12.json.gz and m2/dets_E14L4.json.gz  ->  D:\\cuas_data\\m2\\")
 print("Send back: this cell's output (smoke line, final 'all' rows, the evaluation printout).")

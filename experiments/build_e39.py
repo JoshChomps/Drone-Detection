@@ -10,9 +10,9 @@ UAVs, so empty parts may hold unlabelled birds or aircraft). Images or tiles sma
 (114, Ultralytics' letterbox value) to 640 x 640, bottom/right, so Ultralytics never scales a small image up (E15 pads
 its test images the same way).
 
-    1. download train.zip and val.zip from the DUT repo's Google Drive links into ~/Downloads
+    1. download train.zip and val.zip from the DUT repo's Google Drive links into D:/cuas_data/datasets/_archives as dut_train.zip, dut_val.zip
     2. python experiments/build_e39.py            (~10 min, CPU)
-Output: C:/cuas_data/dut_train, dut_val (converted), C:/cuas_data/e39/dut_train_tiles, data_e39.yaml
+Output: D:/cuas_data/dut_train, dut_val (converted), D:/cuas_data/e39/dut_train_tiles, data_e39.yaml
 (E22c's training list + the DUT tiles; validation as E14).
 """
 import sys
@@ -28,8 +28,8 @@ from cuas.datasets.dut import convert  # noqa: E402
 from cuas.eval import split_pairs  # noqa: E402
 from cuas.tiling import read_yolo_labels, training_tiles, yolo_lines  # noqa: E402
 
-D = Path("C:/cuas_data")
-DL = (Path.home() / "Downloads")
+D = Path("D:/cuas_data")
+DL = Path("D:/cuas_data/datasets/_archives")      # moved from Downloads 2026-11-08
 TILE = 640
 
 
@@ -37,7 +37,7 @@ def unpack(split):
     out = D / f"dut_{split}"
     if (out / "images").exists():
         return out
-    z = DL / f"{split}.zip"
+    z = DL / f"dut_{split}.zip"
     if not z.exists():
         raise SystemExit(f"{z} not found: download the DUT {split} split (repo wangdongdut/DUT-Anti-UAV, Google Drive)")
     raw = D / "dut_raw" / f"_{split}"            # its own folder: convert() searches it recursively

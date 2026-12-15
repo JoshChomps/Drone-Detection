@@ -90,7 +90,8 @@ def draw(frame, props, states, banner):
 
 def run(source, weights=None, clf=None, mask=None, out=None, csv_path=None, events_path=None, scan_every=15,
         tile=640, conf=0.4, max_frames=None, scale=0.5, var_threshold=16, show=False, detector=None,
-        classifier=None, quiet=False, evidence=5.0, fps=None, preprocess=None, on_frame=None) -> dict:
+        classifier=None, quiet=False, evidence=5.0, fps=None, preprocess=None, on_frame=None,
+        handover_s=0.0) -> dict:
     """detector / classifier: ready objects (tests, experiments) instead of `weights` / `clf` paths.
     fps: overrides the source's frame rate (an image sequence reports none). preprocess(frame) -> frame runs before
     everything else (e.g. inpainting a burned-in overlay). on_frame(n, t, frame, dets, states) is called after every
@@ -98,6 +99,7 @@ def run(source, weights=None, clf=None, mask=None, out=None, csv_path=None, even
     conf: the score that may START a track; detections down to 0.1 can continue one (cuas.track).
     evidence: a track is declared a drone once its accumulated evidence reaches this (cuas.decide; 5.0 chosen on
     cross-fitted Halmstad train videos in E26). 0 = the old rule, the label of the latest window.
+    handover_s: > 0 lets a track born just after another ends nearby inherit its evidence (cuas.decide, E41).
     Returns {"rows": per-frame proposals and detections, "tracks": {id: summary}, "events": [...], "summary": {...}}."""
     cap, live = open_source(source)
     fps = fps or cap.get(cv2.CAP_PROP_FPS) or 30
@@ -117,7 +119,7 @@ def run(source, weights=None, clf=None, mask=None, out=None, csv_path=None, even
     if classifier is not None and evidence > 0:
         from cuas.decide import SequentialDecision
         share = classifier.drone_share() if hasattr(classifier, "drone_share") else 0.5
-        decision = SequentialDecision(accept=evidence, prior=share)
+        decision = SequentialDecision(accept=evidence, prior=share, handover_s=handover_s)   # E41 hand-over
     pipe = TrackPipeline(Tracker(high=conf, history_s=2.5, keep_finished=False), classifier, decision=decision)
     names = getattr(det, "names", {})
     writer, rows, events, tracks = None, [], [], {}
